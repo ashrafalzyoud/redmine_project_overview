@@ -8,7 +8,7 @@ module RedmineProjectOverview
       return '' unless controller.controller_name == 'projects' && controller.action_name == 'show'
       return '' unless RedmineProjectOverview.layout_for(project)
 
-      css = '#content .splitcontentleft > div.issues.box:not(.po-box){display:none}'
+      css = '#content .splitcontentleft > div.issues.box > table.issue-report{display:none}'
       css += '#content .splitcontent div.members.box{display:none}' if RedmineProjectOverview.settings['hide_members_box'].to_s == '1'
       stylesheet_link_tag('project_overview', plugin: 'redmine_project_overview') +
         content_tag(:style, css.html_safe)

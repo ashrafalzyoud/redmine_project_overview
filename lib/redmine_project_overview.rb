@@ -33,9 +33,10 @@ module RedmineProjectOverview
   def self.layout_for(project)
     return nil unless project
     field_id = settings['type_field_id'].to_i
-    return nil if field_id.zero?
-    # A project uses its own value; when empty it inherits the nearest parent's value,
-    # so the main project and its sub-projects open the same layout.
+    values = ids('procurement_values').map(&:to_s)
+    return nil if field_id.zero? || values.empty?
+
+    # A project uses its own value; when empty it inherits the nearest parent's value.
     value = nil
     node = project
     while node
@@ -43,11 +44,19 @@ module RedmineProjectOverview
       break if value.present?
       node = node.parent
     end
-    return nil if value.blank?
-    return :procurement if ids('procurement_values').include?(value.to_i)
+    return :procurement if value.present? && values.include?(value.to_s.strip)
+
+    # A main project whose sub-projects are procurement projects uses the same layout.
+    child_ids = project.descendants.pluck(:id)
+    if child_ids.any? &&
+       CustomValue.where(customized_type: 'Project', customized_id: child_ids,
+                         custom_field_id: field_id, value: values).exists?
+      return :procurement
+    end
     nil
   end
 end
 
 require_relative 'redmine_project_overview/procurement_stats'
+require_relative 'redmine_project_overview/other_stats'
 require_relative 'redmine_project_overview/hooks'

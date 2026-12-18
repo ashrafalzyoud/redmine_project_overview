@@ -6,7 +6,7 @@ Redmine::Plugin.register :redmine_project_overview do
   name 'Redmine Project Overview'
   author 'Ashraf Alzyoud'
   description 'Replaces the issues box on the project overview (لمحة عامة) with a layout per project type, starting with procurement projects.'
-  version '0.2.0'
+  version '0.3.0'
   requires_redmine version_or_higher: '5.0.0'
 
   settings default: RedmineProjectOverview::DEFAULT_SETTINGS,

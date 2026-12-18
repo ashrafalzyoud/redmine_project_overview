@@ -2,7 +2,7 @@
 
 Replaces the issues box on the project overview page (لمحة عامة) with a layout per project type.
 
-Version 0.2.0 implements the procurement layout (عطاءات مشتريات). Other project types keep the core box until their layout is added.
+Version 0.3.0 implements the procurement layout (عطاءات مشتريات). Other project types keep the core box until their layout is added.
 
 ## How it works
 
@@ -12,6 +12,8 @@ Version 0.2.0 implements the procurement layout (عطاءات مشتريات). O
 - Chips above the table narrow the numbers to one sub-project. Every number links to the filtered issue list.
 - A project with an empty type field inherits the nearest parent's type, so the main project and its sub-projects open the same layout.
 - Optional setting: hide the members box (أعضاء) on these projects.
+- The core box title, search icon and links (all issues, summary) stay. Only the table inside is replaced; trackers that are not tender trackers appear in a second open / closed / total table below.
+- A main project whose sub-projects are procurement projects uses the same layout.
 - Nothing in Redmine core is changed. The core box is hidden by CSS only on matching projects.
 
 ## Install
