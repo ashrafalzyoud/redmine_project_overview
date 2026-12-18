@@ -1,8 +1,10 @@
-<% pending = RedmineProjectOverview::PendingBatches.new(scope).rows %>
-<% fields = RedmineProjectOverview::ReportFields.new(self, pending.flatten) %>
-<h3 id="poi-pending"><%= l(:poi_pending) %> · <%= pending.size %></h3>
-<% pending.group_by { |batch, _, _| batch.status }.each do |status, list| %>
-  <details class="poi-items" open>
+<% report = RedmineProjectOverview::PendingBatches.new(scope) %>
+<% batches = report.rows(all: true) %>
+<% fields = RedmineProjectOverview::ReportFields.new(self, batches.flatten) %>
+<h3 id="poi-all-batches"><%= l(:poi_all_batches) %> · <%= batches.size %></h3>
+<h3 id="poi-pending"><%= l(:poi_pending) %> · <%= batches.count { |batch, *_| report.pending?(batch) } %></h3>
+<% batches.group_by { |batch, _, _| batch.status }.sort_by { |_,list| report.pending?(list.first.first) ? 0 : 1 }.each do |status, list| %>
+  <details class="poi-items" <%= 'open' if report.pending?(list.first.first) %>>
     <summary><%= status.name %> (#<%= status.id %>) <b><%= list.size %></b></summary>
     <table class="list">
       <thead><tr>

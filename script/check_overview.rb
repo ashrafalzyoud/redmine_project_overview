@@ -6,7 +6,7 @@ abort 'Dashboard disabled, role not authorized, or unsupported project' unless R
 puts "Finance access: #{RedmineProjectOverview.finance_access?(project)}"
 stats = RedmineProjectOverview::ProcurementStats.new(project)
 puts "Tender count: #{stats.totals[:total]}"
-%w[stages follow].each do |tab|
+%w[follow].each do |tab|
   report = RedmineProjectOverview::Insights.new(project, tab)
   totals = RedmineProjectOverview::Insights.counts(report.rows)
   %i[total active referred cancelled not_referred].each do |key|
@@ -15,6 +15,11 @@ puts "Tender count: #{stats.totals[:total]}"
   if tab == 'follow'
     pending = RedmineProjectOverview::PendingBatches.new(project)
     raise 'Pending batch count mismatch' unless pending.count == pending.rows.size
+    all = pending.rows(all: true)
+    raise 'Company batch count mismatch' unless pending.total == all.size
+    raise 'Invalid batch parent' unless all.all? { |batch, company, _| company && batch.parent_id == company.id }
+    puts "All company batches: #{all.size}"
+    puts "Batch status counts: #{all.group_by { |batch, _, _| batch.status_id }.transform_values(&:size)}"
     puts "Pending batches: #{pending.count}"
     puts "Company deadlines configured: #{report.delivery_enabled?}"
     puts "Visible companies: #{report.rows.sum { |r| Array(r[:companies]).size }}"

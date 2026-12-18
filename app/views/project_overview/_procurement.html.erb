@@ -2,7 +2,7 @@
   po_children = project.children.visible.sorted.to_a
   stats = (@po_stats ||= RedmineProjectOverview::ProcurementStats.new(project, po_sub))
   po_total_rate = RedmineProjectOverview.rate(stats.totals)
-  tabs = %w[overview details stages money follow]
+  tabs = %w[overview money follow]
   tab = tabs.include?(params[:ovtab]) ? params[:ovtab] : 'overview'
 
   # Link to the issue list filtered by tracker and (optionally) status.
@@ -42,7 +42,7 @@
 
 <div class="po-wrap po-<%= tab %>" id="po-wrap">
 
-  <% unless %w[overview money].include?(tab) %>
+  <% if tab == 'follow' %>
     <%= render partial: 'project_overview/kpis', locals: {stats: stats, po_link: po_link, po_total_rate: po_total_rate} %>
   <% end %>
   <% if po_children.any? %>
@@ -69,8 +69,9 @@
   <% elsif stats.rows.empty? && tab != 'follow' %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% elsif tab != 'overview' %>
-    <%= render partial: 'project_overview/insights', locals: {tab: tab, scope: po_sub || project, project: project, stats: stats} %>
+    <%= render partial: 'project_overview/insights', locals: {tab: tab, scope: po_sub || project} %>
   <% else %>
+    <%= render partial: 'project_overview/kpis', locals: {stats: stats, po_link: po_link, po_total_rate: po_total_rate} %>
     <div class="po-scroll">
       <table class="list issue-report po-table po-matrix">
         <colgroup><col class="po-type-col"><col span="13"><col class="po-percent-col"></colgroup>
@@ -127,7 +128,6 @@
   <% end %>
 
   <% if tab == 'overview' %>
-    <%= render partial: 'project_overview/kpis', locals: {stats: stats, po_link: po_link, po_total_rate: po_total_rate} %>
   <%
     other = RedmineProjectOverview::OtherStats.new(project, po_sub)
     po_link2 = lambda do |text, tracker_id, kind|

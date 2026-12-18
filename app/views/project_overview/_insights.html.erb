@@ -1,40 +1,13 @@
 <%
   model = RedmineProjectOverview::Insights
-  report = model.new(scope, tab) unless tab == 'details'
+  report = model.new(scope, tab)
   rows = report&.rows || []
-  pct = ->(n) { n.nil? ? '—' : "#{number_with_precision(n, precision: 1)}%" }
   labels = ->(key) { l("poi_#{key}") }
   records = rows.flat_map { |r| [r[:issue]] + Array(r[:companies]).flat_map { |c| [c[:issue], *c[:batches]] } }
   fields = RedmineProjectOverview::ReportFields.new(self, records)
   group = ->(name, items) { render partial: 'project_overview/items', locals: {name: name, items: items, fields: fields} }
 %>
 <section class="poi">
-<% case tab
-   when 'details' %>
-  <% t = stats.totals; base = t[:not_referred]; stages = %i[prep offer tech decision paused].sort_by { |k| -t[k] } %>
-  <h3><%= l(:po_side_stages) %></h3>
-  <% if base.positive? && t[stages.first].positive? %>
-    <p class="poi-info"><%= l(:poi_peak, name: l("po_stage_#{stages.first}"), rate: pct.call(t[stages.first]*100.0/base)) %></p>
-  <% end %>
-  <% stages.each do |key| %>
-    <div class="poi-bar"><span><%= l("po_stage_#{key}") %></span>
-      <progress max="<%= [base,1].max %>" value="<%= t[key] %>"></progress>
-      <b><%= t[key] %></b><span><%= pct.call(t[key]*100.0/base) if base.positive? %></span></div>
-  <% end %>
-  <% if stats.unclassified.positive? %><p><%= l(:po_unclassified_note, count: stats.unclassified) %></p><% end %>
-<% when 'stages' %>
-  <% pending = rows.reject { |r| %w[cancelled supply partial full].include?(r[:stage]) } %>
-  <h3><%= labels.call(:duration) %></h3>
-  <% pending.group_by { |r| r[:stage] }.sort_by { |_,list| -list.size }.each do |k,list| %>
-    <% title = k == 'unknown' ? labels.call(:unknown) : l("po_#{k}") %>
-    <%= group.call("#{title} · #{(list.sum { |r| r[:days] }.to_f/list.size).round(1)} #{labels.call(:days)}",list.sort_by { |r| -r[:days] }) %>
-  <% end %>
-  <h3><%= labels.call(:age) %></h3>
-  <% [[0...30,'0–29'],[30...60,'30–59'],[60...90,'60–89'],[90..,'90+']].each do |range,title| %>
-    <%= group.call("#{title} #{labels.call(:days)}", pending.select { |r| r[:age] && range.cover?(r[:age]) }) %>
-  <% end %>
-  <%= group.call(labels.call(:missing),pending.reject { |r| r[:age] }) %>
-<% when 'follow' %>
   <%= render partial: 'project_overview/pending_batches', locals: {scope: scope} %>
   <% unless report.delivery_enabled? %><p class="poi-info"><%= labels.call(:disabled) %></p><% end %>
   <% all_companies = rows.flat_map { |r| Array(r[:companies]).map { |c| [r,c] } } %>
@@ -55,5 +28,4 @@
       <% end %>
     <% end %>
   <% end %>
-<% end %>
 </section>

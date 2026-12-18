@@ -75,6 +75,11 @@ module RedmineProjectOverview
         field.visible_by?(@projects.fetch(item.project_id))
     end
 
+    def unpaid_company?(company)
+      return false unless allowed?(company, 292)
+      @values[[company.id, 292]].empty? || amount(company, 292)&.zero?
+    end
+
     def amount(item, id)
       return unless allowed?(item, id)
       raw = @values[[item.id, id]]

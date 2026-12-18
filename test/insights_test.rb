@@ -118,6 +118,20 @@ class InsightsTest < Minitest::Test
     end
   end
 
+  def test_overdue_company_requires_zero_or_missing_payment
+    fields = RedmineProjectOverview::ReportFields.allocate
+    company = Struct.new(:id).new(126)
+    [[[],true], [['0.000'],true], [['0.001'],false], [['4.500'],false], [['NaN'],false]].each do |values, late|
+      fields.instance_variable_set(:@values, {[126,292] => values})
+      fields.stub(:allowed?, true) do
+        row = {late: [], soon: [], quality: []}
+        @report.send(:attach_company, row, company, @today - 1, false, [], true, fields.unpaid_company?(company))
+        assert_equal late, row[:late].include?(:delivery)
+      end
+    end
+    fields.stub(:allowed?, false) { refute fields.unpaid_company?(company) }
+  end
+
   def test_dates_and_mapping
     assert_nil @report.send(:date,'2026-13-01')
     assert_equal @today, @report.send(:date,'2026-12-19')

@@ -98,9 +98,10 @@ module RedmineProjectOverview
       excluded = RedmineProjectOverview.ids('done_statuses')
       allowed = {}
       roots.keys.each_slice(400) do |ids|
-        shipments = batch_field ? shipment_dates(ids, batch_tracker, batch_field) : {}
         companies = Issue.visible.where(root_id: ids, tracker_id: tracker)
         companies.includes(:project, :status).find_in_batches(batch_size: 400) do |batch|
+          shipments = shipment_dates(batch.map(&:id), batch_tracker, batch_field)
+          payments = ReportFields.new(nil, batch, [292])
           dates = CustomValue.where(customized_type: 'Issue', customized_id: batch.map(&:id),
                                     custom_field_id: field.id).pluck(:customized_id, :value).to_h
           batch.each do |company|
@@ -112,10 +113,9 @@ module RedmineProjectOverview
             end.max_by { |r| r[:issue].lft }
             next if !parent || parent[:stage] == 'cancelled'
             complete = company.status.is_closed? || excluded.include?(company.status_id)
-            deliveries = shipments.fetch(company.root_id, []).select do |item, _|
-              item.lft > company.lft && item.rgt < company.rgt
-            end
-            attach_company(parent, company, date(dates[company.id]), complete, deliveries, !!batch_field)
+            deliveries = shipments.fetch(company.id, [])
+            attach_company(parent, company, date(dates[company.id]), complete, deliveries, !!batch_field,
+                           payments.unpaid_company?(company), payments.amount(company, 292))
           end
         end
       end
@@ -124,19 +124,23 @@ module RedmineProjectOverview
     def shipment_dates(ids, tracker, field)
       result = Hash.new { |h,k| h[k] = [] }
       allowed = {}
-      Issue.visible.where(root_id: ids, tracker_id: tracker).includes(:project).find_in_batches(batch_size: 400) do |batch|
-        dates = CustomValue.where(customized_type: 'Issue', customized_id: batch.map(&:id),
-                                  custom_field_id: field.id).pluck(:customized_id, :value).to_h
+      Issue.visible.where(parent_id: ids, tracker_id: tracker).includes(:project).find_in_batches(batch_size: 400) do |batch|
+        dates = if field
+                  CustomValue.where(customized_type: 'Issue', customized_id: batch.map(&:id),
+                                    custom_field_id: field.id).pluck(:customized_id, :value).to_h
+                else
+                  {}
+                end
         batch.each do |item|
           pid = item.project_id
-          allowed[pid] = field.visible_by?(item.project) && (field.is_for_all? || field.project_ids.include?(pid)) unless allowed.key?(pid)
-          result[item.root_id] << [item, allowed[pid] ? date(dates[item.id]) : nil]
+          allowed[pid] = field && field.visible_by?(item.project) && (field.is_for_all? || field.project_ids.include?(pid)) unless allowed.key?(pid)
+          result[item.parent_id] << [item, allowed[pid] ? date(dates[item.id]) : nil]
         end
       end
       result
     end
 
-    def attach_company(parent, company, due, complete = false, deliveries = [], configured = true)
+    def attach_company(parent, company, due, complete = false, deliveries = [], configured = true, unpaid = true, paid = nil)
       bucket = if complete
                  :completed
                elsif parent[:stage] == 'full'
@@ -144,13 +148,13 @@ module RedmineProjectOverview
                elsif !due
                  :quality
                elsif due < @today
-                 :late
+                 unpaid ? :late : :no_alert
                elsif due <= @today + @windows[:delivery]
                  :soon
                end
       parent[bucket] |= [:delivery] if [:late, :soon, :quality].include?(bucket)
       dated = deliveries.select { |_,d| d && d <= @today }
-      (parent[:companies] ||= []) << {issue: company, due: due, bucket: bucket || :later,
+      (parent[:companies] ||= []) << {issue: company, paid: paid, due: due, bucket: bucket || :later,
         batches: deliveries.map(&:first), count: deliveries.size, dated: dated.size, latest: dated.max_by(&:last), configured: configured}
     end
 

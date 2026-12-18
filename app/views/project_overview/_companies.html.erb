@@ -1,7 +1,7 @@
 <details class="poi-items">
   <summary><%= title %> <b><%= companies.size %></b></summary>
   <table class="list"><thead><tr>
-    <% %i[companies cf_372 tender cf_7 cf_9 cf_8 owner delivery batch_date batches state].each do |key| %><th><%= l("poi_#{key}") %></th><% end %>
+    <% %i[companies cf_372 tender cf_7 cf_9 cf_8 owner delivery paid batch_date batches state].each do |key| %><th><%= l("poi_#{key}") %></th><% end %>
   </tr></thead><tbody>
     <% companies.sort_by { |_,c| c[:due].to_s }.each do |r,c| %>
       <tr>
@@ -13,8 +13,9 @@
         <% end %>
         <td><%= r[:data][:owner] || '—' %></td>
         <td><%= c[:due] || '—' %></td>
+        <td dir="ltr"><%= c[:paid] ? number_with_precision(c[:paid], precision: 3, delimiter: ',') : '—' %></td>
         <td><%= c[:latest] ? link_to(c[:latest].last.to_s, issue_path(c[:latest].first)) : '—' %></td>
-        <td dir="ltr"><%= c[:configured] ? "#{c[:dated]} / #{c[:count]}" : '—' %></td>
+        <td dir="ltr"><%= c[:configured] ? "#{c[:dated]} / #{c[:count]}" : "— / #{c[:count]}" %></td>
         <td class="poi-<%= c[:bucket] %>"><%= l("poi_#{c[:bucket]}") %></td>
       </tr>
     <% end %>
