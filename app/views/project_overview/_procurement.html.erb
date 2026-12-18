@@ -5,7 +5,7 @@
 
   # Link to the issue list filtered by tracker and (optionally) status.
   po_link = lambda do |text, tracker_id, key|
-    next text.to_s if text.to_i.zero?
+    next text.to_s if text.is_a?(Integer) && text.zero?
     f = []
     op = {}
     v = {}
@@ -17,7 +17,7 @@
     cancelled = stats.status_ids('cancelled')
     case key
     when :total
-      # no status filter
+      f << 'status_id'; op['status_id'] = '*'
     when :active
       f << 'status_id'; op['status_id'] = '!'; v['status_id'] = cancelled.map(&:to_s)
     when :not_referred
@@ -83,7 +83,7 @@
           <% cols = %i[total cancelled active not_referred prep offer tech decision paused referred supply partial full] %>
           <% stats.rows.each do |row| %>
             <tr class="<%= cycle('odd', 'even') %>">
-              <td class="po-name"><%= row.tracker.name %></td>
+              <td class="po-name"><%= po_link.call(row.tracker.name, row.tracker.id, :total) %></td>
               <% cols.each do |k| %>
                 <td class="po-num <%= 'po-strong' if %i[total active not_referred referred].include?(k) %>"><%= po_link.call(row.counts[k], row.tracker.id, k) %></td>
               <% end %>
@@ -106,7 +106,7 @@
   <%
     other = RedmineProjectOverview::OtherStats.new(project, po_sub)
     po_link2 = lambda do |text, tracker_id, kind|
-      next text.to_s if text.to_i.zero?
+      next text.to_s if text.is_a?(Integer) && text.zero?
       f = ['status_id']
       op = { 'status_id' => { open: 'o', closed: 'c', total: '*' }[kind] }
       v = {}
@@ -135,7 +135,7 @@
         <tbody>
           <% other.rows.each do |row| %>
             <tr class="<%= cycle('odd', 'even') %>">
-              <td class="po-name"><%= row.tracker.name %></td>
+              <td class="po-name"><%= po_link2.call(row.tracker.name, row.tracker.id, :total) %></td>
               <td class="po-num"><%= po_link2.call(row.open, row.tracker.id, :open) %></td>
               <td class="po-num"><%= po_link2.call(row.closed, row.tracker.id, :closed) %></td>
               <td class="po-num po-strong"><%= po_link2.call(row.total, row.tracker.id, :total) %></td>
