@@ -26,7 +26,7 @@
       <div class="poi-actions">
         <button type="button" data-refresh><%= l(:poi_update_money) %> (<%= refreshable.size %>)</button>
         <% refreshable.each do |item| %>
-          <input type="hidden" data-refresh-id="<%= item.id %>" data-version="<%= item.lock_version %>">
+          <input type="hidden" data-refresh-id="<%= item.id %>">
         <% end %>
         <% if editable.values.any?(&:any?) %>
           <button type="button" data-start><%= l(:poi_manual) %></button>

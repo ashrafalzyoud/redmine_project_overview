@@ -20,7 +20,7 @@
   refresh.onclick = () => {
     const changes = {};
     box.querySelectorAll('[data-refresh-id]').forEach(row => {
-      changes[row.dataset.refreshId] = {version: row.dataset.version};
+      changes[row.dataset.refreshId] = {};
     });
     return submit(changes, 'refresh');
   };

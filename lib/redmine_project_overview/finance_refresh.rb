@@ -5,6 +5,37 @@ module RedmineProjectOverview
     class InvalidCode < StandardError; end
     class Mismatch < StandardError; end
 
+    # Refresh consumes only IDs. Manual edits must match the version the user saw.
+    def self.apply(scope, rows, user, refresh:)
+      raise ArgumentError unless rows.keys.all? { |key| key.match?(/\A[1-9]\d*\z/) }
+      attempts = 0
+      begin
+        attempts += 1
+        Issue.transaction do
+          # Lock only the issue, not the projects joined by Issue.visible.
+          source = refresh ? Issue.where(id: scope.reselect(:id)).lock : scope
+          rows.keys.sort_by(&:to_i).each do |key|
+            yield key if block_given?
+            item = source.find(key)
+            if refresh
+              call(item, user)
+              next
+            end
+            change = rows.fetch(key)
+            raise ArgumentError unless change.is_a?(Hash)
+            raise ActiveRecord::StaleObjectError.new(item, 'update') unless item.lock_version.to_s == change['version']
+            values = ReportFields.validate_changes!(item, change['values'])
+            item.init_journal(user)
+            item.safe_attributes = {'custom_field_values' => values}
+            item.save!
+          end
+        end
+      rescue ActiveRecord::StaleObjectError
+        retry if refresh && attempts == 1
+        raise
+      end
+    end
+
     def self.call(item, user)
       raise ReportFields::NotEditable unless item.tracker_id == 199 && item.attributes_editable?(user)
       raise Unavailable unless defined?(RedmineMyRules::Services::FinancialPositionCalculator) &&

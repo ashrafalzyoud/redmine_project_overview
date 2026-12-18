@@ -61,6 +61,7 @@ en:
   poi_save_failed: "Save could not be confirmed. Check records before retrying."
   poi_bad_value: "Check amounts and request counts. No changes were saved."
   poi_no_edit: "No changes saved. Check record and field permissions."
+  poi_refresh_conflict: "Recalculation conflicted again after retrying. No rows saved."
   poi_conflict: "Record changed since loading. Nothing saved. Copy your edits and reload."
   poi_update_money: "Update financial position"
   poi_jod: "All amounts in Jordanian dinars. Each row represents one financial record."
