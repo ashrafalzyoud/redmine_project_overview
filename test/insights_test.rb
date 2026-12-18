@@ -58,6 +58,35 @@ class InsightsTest < Minitest::Test
     report.stub(:allowed?, false) { assert_nil report.amount(item,458) }
   end
 
+  def test_yearly_financial_totals
+    model = RedmineProjectOverview::ReportFields
+    assert_equal [466,529,586,588], model::SUPPORT
+    assert_includes model::FINANCE, 530
+    assert_empty model::FINANCE & [539,594,531,568,590,7,9,8]
+    report = model.allocate
+    values = [{458 => 100,459 => 100,466 => 3,460 => 0}, {458 => 300,459 => 60,466 => 2}]
+    report.stub(:amount, ->(row,id) { BigDecimal(row[id].to_s) if row[id] }) do
+      sums = report.totals(values)
+      assert_equal 40, sums[461]
+      assert_equal 5, sums[466]
+      assert_equal 0, sums[460]
+      assert_nil sums[465]
+      assert_nil report.totals([{458 => 0,459 => 0}])[461]
+      assert_nil report.totals([{458 => 500}])[461]
+    end
+  end
+
+  def test_finance_edits_are_scoped_to_allowed_fields
+    model = RedmineProjectOverview::ReportFields
+    model.stub(:editable_ids, [456,466]) do
+      values = {'456' => '101.023', '466' => '9'}
+      assert_equal values, model.validate_changes!(nil, values)
+      assert_raises(model::NotEditable) { model.validate_changes!(nil, {'530' => '1'}) }
+      assert_raises(ArgumentError) { model.validate_changes!(nil, {'466' => '1.2'}) }
+      assert_raises(ArgumentError) { model.validate_changes!(nil, {'456' => 'NaN'}) }
+    end
+  end
+
   def test_bid_alert_scope
     @report.instance_variable_set(:@alerts, {opening: [111], sale: [11]})
     @report.instance_variable_set(:@stale_before, Time.now - 60)

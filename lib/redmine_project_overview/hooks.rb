@@ -24,7 +24,6 @@ module RedmineProjectOverview
         content_tag(:style, css.html_safe)
     end
 
-    render_on :view_issues_edit_top, partial: 'project_overview/finance_return'
     render_on :view_projects_show_left, partial: 'project_overview/show'
     render_on :view_projects_show_right, partial: 'project_overview/side'
   end

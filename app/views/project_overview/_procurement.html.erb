@@ -66,7 +66,7 @@
   </nav>
   <%= javascript_include_tag 'overview_tools', plugin: 'redmine_project_overview', defer: true %>
   <% if tab == 'money' %>
-    <%= render partial: 'project_overview/finance', locals: {scope: po_sub || project} %>
+    <%= render partial: 'project_overview/finance', locals: {scope: po_sub || project, project: project} %>
   <% elsif stats.rows.empty? && tab != 'follow' %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% elsif tab != 'overview' %>

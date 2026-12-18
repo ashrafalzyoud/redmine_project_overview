@@ -1,62 +1,77 @@
 <%
   model = RedmineProjectOverview::ReportFields
   records = Issue.visible.where(project_id: scope.self_and_descendants.select(:id), tracker_id: 199)
-                 .includes(:project).order(:project_id, :id).to_a
-  fields = model.new(self, records, model::FINANCE + model::DECISION)
+                 .includes(:project, :custom_values).order(:project_id, :id).to_a
+  fields = model.new(self, records, model::FINANCE)
   groups = records.group_by { |item| fields.value(589, item) }
-  columns = model::AMOUNTS + [461]
   titles = IssueCustomField.where(id: model::FINANCE).pluck(:id, :name).to_h
+  editable = records.to_h { |item| [item.id, model.editable_ids(item)] }
+  display = lambda do |amount, id|
+    next '—' unless amount
+    precision = model::SUPPORT.include?(id) ? 0 : (id == 461 ? 2 : 3)
+    number_with_precision(amount, precision: precision, delimiter: ',') + (id == 461 ? '%' : '')
+  end
 %>
-<section class="poi">
+<section class="poi" data-po-finance="<%= overview_finance_path(project_id: project.identifier, ovsub: (scope.id if scope != project)) %>"
+         data-saving="<%= l(:poi_saving) %>" data-failed="<%= l(:poi_save_failed) %>">
   <% if records.empty? %>
     <p class="nodata"><%= l(:label_no_data) %> · #199</p>
   <% else %>
-    <p class="poi-info"><%= l(:poi_jod) %></p>
-    <% groups.sort_by(&:first).reverse_each do |year, items| %>
-      <h3><%= l(:poi_finance_year) %> · <%= year %></h3>
-      <div class="po-scroll">
-        <table class="list poi-finance">
-          <thead><tr>
-            <th><%= l(:poi_division) %></th>
-            <% columns.each do |id| %><th><%= titles[id] || "##{id}" %></th><% end %>
-            <th><%= l(:field_updated_on) %></th>
-            <th><%= l(:poi_update_money) %></th>
-          </tr></thead>
-          <tbody>
-            <% items.sort_by { |item| [fields.value(12, item), item.id] }.each do |item| %>
-              <% division = fields.value(12, item) %>
-              <tr>
-                <td><%= link_to "#{division == '—' ? item.project.name : division} · ##{item.id}", issue_path(item), title: item.subject %></td>
-                <% columns.each do |id| %>
-                  <% amount = fields.amount(item, id) %>
-                  <td dir="ltr"><%= amount ? number_with_precision(amount, precision: id == 461 ? 2 : 3, delimiter: ',') + (id == 461 ? '%' : '') : '—' %></td>
-                <% end %>
-                <td><%= format_time(item.updated_on) %></td>
-                <td>
-                  <% if item.respond_to?(:attributes_editable?) ? item.attributes_editable? : item.editable? %>
-                    <%= link_to l(:poi_update_money), edit_issue_path(item, back_url: request.fullpath ), class: 'po-chip' %>
-                  <% else %>—<% end %>
-                </td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
+    <p class="poi-info"><%= l(:poi_jod) %> <%= l(:poi_ratio_note) %></p>
+    <% if editable.values.any?(&:any?) %>
+      <div class="poi-actions">
+        <button type="button" data-start><%= l(:poi_update_money) %></button>
+        <button type="button" hidden data-save><%= l(:poi_save_all) %></button>
+        <button type="button" hidden data-cancel><%= l(:button_cancel) %></button>
+        <span role="status"></span>
       </div>
-      <details class="poi-items">
-        <summary><%= l(:poi_finance_details) %></summary>
-        <table class="list"><thead><tr>
-          <th><%= l(:label_issue) %></th>
-          <% model::SUPPORT.each do |id| %><th><%= titles[id] || "##{id}" %></th><% end %>
-          <% model::DECISION.each do |id| %><th><%= l("poi_cf_#{id}") %></th><% end %>
-        </tr></thead><tbody>
-          <% items.each do |item| %>
-            <tr>
-              <td><%= link_to "##{item.id} #{item.subject}", issue_path(item) %></td>
-              <% (model::SUPPORT + model::DECISION).each do |id| %><td><%= fields.value(id, item) %></td><% end %>
-            </tr>
-          <% end %>
-        </tbody></table>
-      </details>
+    <% end %>
+    <% groups.sort_by(&:first).reverse_each do |year, items| %>
+      <% totals = fields.totals(items); items = items.sort_by { |item| [fields.value(530, item), fields.value(12, item), item.id] } %>
+      <h3><%= l(:poi_finance_year) %> · <%= year %></h3>
+      <% [model::AMOUNTS + [461], model::SUPPORT].each_with_index do |columns, index| %>
+        <% if index == 1 %><h4><%= l(:poi_finance_details) %></h4><% end %>
+        <div class="po-scroll">
+          <table class="list poi-finance">
+            <thead><tr>
+              <th><%= l(:poi_committee) %></th>
+              <th><%= l(:poi_division) %></th>
+              <% columns.each do |id| %><th><%= titles[id] || "##{id}" %></th><% end %>
+              <% if index.zero? %><th><%= l(:field_updated_on) %></th><% end %>
+            </tr></thead>
+            <tbody>
+              <% items.each do |item| %>
+                <% division = fields.value(12, item); committee = fields.value(530, item) %>
+                <tr>
+                  <td><%= link_to committee, issue_path(item), title: "##{item.id} #{item.subject}" %></td>
+                  <td><%= division == '—' ? item.project.name : division %></td>
+                  <% columns.each do |id| %>
+                    <% amount = fields.amount(item, id) %>
+                    <td dir="ltr">
+                      <% if editable[item.id].include?(id) && fields.allowed?(item, id) %>
+                        <span class="poi-display"><%= display.call(amount, id) %></span>
+                        <input hidden type="number" step="<%= index.zero? ? 'any' : '1' %>" <%= 'min=0' if index == 1 %>
+                               aria-label="<%= [committee,division,titles[id]].join(' · ') %>"
+                               data-field="<%= id %>" data-issue="<%= item.id %>" data-version="<%= item.lock_version %>"
+                               value="<%= index.zero? ? amount&.to_s('F') : amount&.to_i %>">
+                      <% else %>
+                        <%= display.call(amount, id) %>
+                      <% end %>
+                    </td>
+                  <% end %>
+                  <% if index.zero? %><td><%= format_time(item.updated_on) %></td><% end %>
+                </tr>
+              <% end %>
+              <tr class="poi-sum">
+                <td><%= l(:poi_sum) %></td><td></td>
+                <% columns.each do |id| %><td dir="ltr"><%= display.call(totals[id], id) %></td><% end %>
+                <% if index.zero? %><td></td><% end %>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
     <% end %>
   <% end %>
 </section>
+<%= javascript_include_tag 'overview_finance', plugin: 'redmine_project_overview', defer: true %>

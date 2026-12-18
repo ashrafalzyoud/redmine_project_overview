@@ -5,8 +5,28 @@ module RedmineProjectOverview
     DECISION = [7, 9, 8].freeze
     COMPANY = 372
     AMOUNTS = [456, 608, 458, 459, 488, 460, 465].freeze
-    SUPPORT = [12, 466, 529, 586, 588, 539, 594, 530, 531, 568, 590].freeze
-    FINANCE = (AMOUNTS + SUPPORT + [461, 589]).freeze
+    SUPPORT = [466, 529, 586, 588].freeze
+    FINANCE = (AMOUNTS + SUPPORT + [530, 12, 461, 589]).freeze
+
+    class NotEditable < StandardError; end
+
+    def self.editable_ids(item)
+      return [] unless item.tracker_id == 199 && item.attributes_editable? && item.safe_attribute?('custom_field_values')
+      item.editable_custom_field_values.map(&:custom_field_id) & (AMOUNTS + SUPPORT + [461])
+    end
+
+    def self.validate_changes!(item, values)
+      raise ArgumentError unless values.is_a?(Hash) && values.any?
+      allowed = editable_ids(item).map(&:to_s)
+      raise NotEditable unless (values.keys - allowed).empty?
+      values.each do |key, raw|
+        raise ArgumentError unless raw.is_a?(String)
+        next if raw.empty?
+        pattern = SUPPORT.include?(key.to_i) ? /\A\d+\z/ : /\A-?(?:\d+\.?\d*|\.\d+)\z/
+        raise ArgumentError unless pattern.match?(raw)
+      end
+      values
+    end
 
     def initialize(view, issues, ids = DECISION + [COMPANY])
       @view = view
@@ -39,6 +59,18 @@ module RedmineProjectOverview
       return unless raw.size == 1
       number = BigDecimal(raw.first.to_s, exception: false)
       number if number&.finite?
+    end
+
+    def totals(items)
+      sums = (AMOUNTS + SUPPORT).to_h do |id|
+        values = items.filter_map { |item| amount(item, id) }
+        [id, values.empty? ? nil : values.sum]
+      end
+      # Use the ratio of the totals, never the sum of individual percentages.
+      if sums[458]&.positive? && sums[459] && items.all? { |item| amount(item, 458) && amount(item, 459) }
+        sums[461] = sums[459] * 100 / sums[458]
+      end
+      sums
     end
 
     def value(id, *items)

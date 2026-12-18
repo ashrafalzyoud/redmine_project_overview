@@ -251,6 +251,13 @@
 .poi table.list td:first-child, .poi table.list td:nth-child(2) { min-width: 130px; }
 .poi table.poi-finance td { min-width: 88px; }
 .poi table.poi-finance td[dir=ltr] { white-space: nowrap; text-align: center; }
+.poi-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 0; }
+.poi-actions button { cursor:pointer; border:1px solid #bed0df; padding:7px 15px; border-radius:7px; background:white; }
+.poi-actions button[data-save], .poi-actions button[data-start] { background:#1858ab; color:white; }
+.poi-actions [role=status] { color:#9e321d; }
+.poi-finance input[type=number] { width:115px; padding:5px; }
+.poi-editing .poi-finance .poi-display { display:none; }
+.poi-finance .poi-sum td { background:#e7f0fc!important; font-weight:bold; border-top:2px solid #9cb6d5; }
 .poi table.poi-finance .po-chip { background:#1858ab; color:white; font-weight:600; }
 .poi table.poi-finance .po-chip:hover { background:#103e7a; }
 .poi table.poi-finance td:first-child { position:sticky; inset-inline-start:0; background:#f3f7fc; z-index:1; }
