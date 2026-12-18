@@ -9,6 +9,7 @@ class OverviewFinanceController < ApplicationController
     sub = RedmineProjectOverview.sub_project(@project, params[:ovsub])
     return head :forbidden if params[:ovsub].present? && !sub
     scope = RedmineProjectOverview::ReportFields.finance_scope(sub || @project)
+    refresh = params[:operation] == 'refresh'
     payload = params.require(:changes)
     raise ArgumentError unless payload.is_a?(String)
     rows = JSON.parse(payload)
@@ -21,13 +22,24 @@ class OverviewFinanceController < ApplicationController
         change = rows.fetch(key)
         raise ArgumentError unless change.is_a?(Hash)
         raise ActiveRecord::StaleObjectError.new(item, 'update') unless item.lock_version.to_s == change['version']
+        if refresh
+          RedmineProjectOverview::FinanceRefresh.call(item, User.current)
+          next
+        end
         values = RedmineProjectOverview::ReportFields.validate_changes!(item, change['values'])
         item.init_journal(User.current)
         item.safe_attributes = {'custom_field_values' => values}
         item.save!
       end
     end
+    flash[:notice] = l(:poi_recalculated, total: rows.size) if refresh
     render json: {saved: rows.size}
+  rescue RedmineProjectOverview::FinanceRefresh::Unavailable
+    render json: {error: l(:poi_rules_absent)}, status: 422
+  rescue RedmineProjectOverview::FinanceRefresh::InvalidCode
+    render json: {error: "##{@row_id} · #{l(:poi_unknown_code)}"}, status: 422
+  rescue RedmineProjectOverview::FinanceRefresh::Mismatch, ActiveRecord::RecordNotSaved
+    render json: {error: "##{@row_id} · #{l(:poi_not_saved)}"}, status: 422
   rescue ActiveRecord::StaleObjectError
     render json: {error: "##{@row_id} · #{l(:poi_conflict)}"}, status: 409
   rescue ActiveRecord::RecordInvalid => e
