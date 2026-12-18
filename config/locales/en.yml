@@ -67,6 +67,8 @@ en:
   poi_finance_year: "Financial reporting year"
   poi_finance_details: "Purchase request counts"
   poi_committee: "Committee type"
+  poi_requests_total: "Purchase requests"
+  poi_award_share: "Awarded share"
   poi_sum: "Total"
   poi_ratio_note: "Overall payment rate is total paid divided by total awards. A dash indicates incomplete data or no positive award total."
   poi_cf_7: "Decision no."

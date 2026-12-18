@@ -1,15 +1,18 @@
 <%
   model = RedmineProjectOverview::ReportFields
-  records = Issue.visible.where(project_id: scope.self_and_descendants.select(:id), tracker_id: 199)
+  records = model.finance_scope(scope)
                  .includes(:project, :custom_values).order(:project_id, :id).to_a
   fields = model.new(self, records, model::FINANCE)
   groups = records.group_by { |item| fields.value(589, item) }
   titles = IssueCustomField.where(id: model::FINANCE).pluck(:id, :name).to_h
+  titles.merge!(466 => l(:poi_requests_total), 586 => l(:po_cancelled), active: l(:po_active),
+                529 => l(:po_referred), 588 => l(:po_not_referred), rate: l(:poi_award_share))
   editable = records.to_h { |item| [item.id, model.editable_ids(item)] }
   display = lambda do |amount, id|
     next '—' unless amount
-    precision = model::SUPPORT.include?(id) ? 0 : (id == 461 ? 2 : 3)
-    number_with_precision(amount, precision: precision, delimiter: ',') + (id == 461 ? '%' : '')
+    percent = [461, :rate].include?(id)
+    precision = percent ? 2 : (model::AMOUNTS.include?(id) ? 3 : 0)
+    number_with_precision(amount, precision: precision, delimiter: ',') + (percent ? '%' : '')
   end
 %>
 <section class="poi" data-po-finance="<%= overview_finance_path(project_id: project.identifier, ovsub: (scope.id if scope != project)) %>"
@@ -29,7 +32,7 @@
     <% groups.sort_by(&:first).reverse_each do |year, items| %>
       <% totals = fields.totals(items); items = items.sort_by { |item| [fields.value(530, item), fields.value(12, item), item.id] } %>
       <h3><%= l(:poi_finance_year) %> · <%= year %></h3>
-      <% [model::AMOUNTS + [461], model::SUPPORT].each_with_index do |columns, index| %>
+      <% [model::AMOUNTS + [461], model::REQUEST_COLUMNS].each_with_index do |columns, index| %>
         <% if index == 1 %><h4><%= l(:poi_finance_details) %></h4><% end %>
         <div class="po-scroll">
           <table class="list poi-finance">
@@ -45,8 +48,9 @@
                 <tr>
                   <td><%= link_to committee, issue_path(item), title: "##{item.id} #{item.subject}" %></td>
                   <td><%= division == '—' ? item.project.name : division %></td>
+                  <% metrics = model.request_metrics(model::SUPPORT.to_h { |id| [id, fields.amount(item, id)] }) if index == 1 %>
                   <% columns.each do |id| %>
-                    <% amount = fields.amount(item, id) %>
+                    <% amount = id.is_a?(Symbol) ? metrics[id] : fields.amount(item, id) %>
                     <td dir="ltr">
                       <% if editable[item.id].include?(id) && fields.allowed?(item, id) %>
                         <span class="poi-display"><%= display.call(amount, id) %></span>

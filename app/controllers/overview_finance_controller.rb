@@ -8,7 +8,7 @@ class OverviewFinanceController < ApplicationController
       RedmineProjectOverview.layout_for(@project) == :procurement
     sub = RedmineProjectOverview.sub_project(@project, params[:ovsub])
     return head :forbidden if params[:ovsub].present? && !sub
-    scope = Issue.visible.where(tracker_id: 199, project_id: (sub || @project).self_and_descendants.select(:id))
+    scope = RedmineProjectOverview::ReportFields.finance_scope(sub || @project)
     payload = params.require(:changes)
     raise ArgumentError unless payload.is_a?(String)
     rows = JSON.parse(payload)

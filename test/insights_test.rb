@@ -60,7 +60,7 @@ class InsightsTest < Minitest::Test
 
   def test_yearly_financial_totals
     model = RedmineProjectOverview::ReportFields
-    assert_equal [466,529,586,588], model::SUPPORT
+    assert_equal [466,586,529,588], model::SUPPORT
     assert_includes model::FINANCE, 530
     assert_empty model::FINANCE & [539,594,531,568,590,7,9,8]
     report = model.allocate
@@ -85,6 +85,21 @@ class InsightsTest < Minitest::Test
       assert_raises(ArgumentError) { model.validate_changes!(nil, {'466' => '1.2'}) }
       assert_raises(ArgumentError) { model.validate_changes!(nil, {'456' => 'NaN'}) }
     end
+  end
+
+  def test_committee_summary_and_request_columns
+    model = RedmineProjectOverview::ReportFields
+    assert model.summary_label?(" المجموع ")
+    refute model.summary_label?("لجنة الشراء المركزي")
+    assert_equal [466,586,:active,529,588,:rate], model::REQUEST_COLUMNS
+    report = model.allocate
+    rows = [[93,1,66,26],[93,17,50,26],[55,7,39,9],[0,0,0,0],[64,5,25,34],[3,0,0,3]]
+    report.stub(:amount, ->(row,id) { row[id] }) do
+      sums = report.totals(rows.map { |row| model::SUPPORT.zip(row).to_h })
+      assert_equal [308,30,278,180,98], sums.values_at(466,586,:active,529,588)
+      assert_equal BigDecimal('64.75'), sums[:rate].round(2)
+    end
+    assert_nil model.request_metrics(466=>4,586=>4,529=>0)[:rate]
   end
 
   def test_bid_alert_scope

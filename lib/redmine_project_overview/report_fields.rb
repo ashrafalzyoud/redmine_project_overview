@@ -5,10 +5,32 @@ module RedmineProjectOverview
     DECISION = [7, 9, 8].freeze
     COMPANY = 372
     AMOUNTS = [456, 608, 458, 459, 488, 460, 465].freeze
-    SUPPORT = [466, 529, 586, 588].freeze
+    SUPPORT = [466, 586, 529, 588].freeze
+    REQUEST_COLUMNS = [466, 586, :active, 529, 588, :rate].freeze
     FINANCE = (AMOUNTS + SUPPORT + [530, 12, 461, 589]).freeze
 
     class NotEditable < StandardError; end
+
+    def self.summary_label?(label)
+      %w[المجموع الإجمالي الاجمالي total].include?(label.to_s.downcase.gsub(/[[:space:]ـ\u200e\u200f]/, ''))
+    end
+
+    # Use the same scope for display and saving, independent of committee order.
+    def self.finance_scope(project)
+      labels = CustomFieldEnumeration.where(custom_field_id: 530).pluck(:id, :name)
+      excluded = labels.filter_map { |id, name| id.to_s if summary_label?(name) }
+      summaries = CustomValue.where(customized_type: 'Issue', custom_field_id: 530, value: excluded)
+                            .select(:customized_id)
+      Issue.visible.where(tracker_id: 199, project_id: project.self_and_descendants.select(:id))
+           .where.not(id: summaries)
+    end
+
+    def self.request_metrics(values)
+      total, cancelled, awarded = values.values_at(466, 586, 529)
+      active = total - cancelled if total && cancelled
+      rate = BigDecimal(awarded.to_s) * 100 / active if awarded && active&.positive?
+      {active: active, rate: rate}
+    end
 
     def self.editable_ids(item)
       return [] unless item.tracker_id == 199 && item.attributes_editable? && item.safe_attribute?('custom_field_values')
@@ -70,7 +92,9 @@ module RedmineProjectOverview
       if sums[458]&.positive? && sums[459] && items.all? { |item| amount(item, 458) && amount(item, 459) }
         sums[461] = sums[459] * 100 / sums[458]
       end
-      sums
+      metrics = self.class.request_metrics(sums)
+      metrics[:rate] = nil unless items.all? { |item| [466,586,529].all? { |id| amount(item, id) } }
+      sums.merge(metrics)
     end
 
     def value(id, *items)
