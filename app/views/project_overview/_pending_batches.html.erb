@@ -1,9 +1,9 @@
 <%
-  BATCH_DATES = [396, 54, 58].freeze unless defined?(BATCH_DATES)
+  batch_dates = [396, 54, 58]
   report = RedmineProjectOverview::PendingBatches.new(scope)
   batches = report.rows(all: true)
   model = RedmineProjectOverview::ReportFields
-  fields = model.new(self, batches.flatten, model::DECISION + [372, 239] + BATCH_DATES)
+  fields = model.new(self, batches.flatten, model::DECISION + [372, 239] + batch_dates)
   pending = batches.count { |batch, *_| report.pending?(batch) }
 %>
 <section class="po-frame po-payments" id="poi-all-batches">
@@ -30,7 +30,7 @@
             <% end %>
             <% amount = fields.amount(batch, 239) %>
             <td dir="ltr"><%= amount ? number_with_precision(amount, precision: 3, delimiter: ',') : '—' %></td>
-            <% BATCH_DATES.each do |id| %>
+            <% batch_dates.each do |id| %>
               <td dir="ltr"><%= fields.value(id, batch) %></td>
             <% end %>
           </tr>
