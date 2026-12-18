@@ -72,12 +72,34 @@
 .po-wrap table.po-table td.po-name a:hover { color: #1f6feb; text-decoration: underline; }
 
 /* Numbers */
-.po-wrap table.po-table td.po-num a { color: #1f6feb; text-decoration: none; padding: 2px 6px; border-radius: 6px; }
-.po-wrap table.po-table td.po-num a:hover { background: #e8f1fd; }
+.po-wrap table.po-table td.po-num { font-size: 15px; font-weight: 500; color: #1f2a37; }
+.po-wrap table.po-table td.po-num a { color: inherit; text-decoration: none; display: inline-block; min-width: 30px; padding: 2px 8px; border-radius: 6px; }
+.po-wrap table.po-table td.po-num a:hover { background: #1f6feb; color: #fff; }
 .po-wrap table.po-table td.po-strong { font-weight: 700; border-inline-start: 1px solid #edf0f4; }
-.po-wrap table.po-table td.po-strong a { color: #12263f; }
+.po-wrap table.po-table td.po-strong a { color: #0f1d2e; }
 .po-wrap table.po-table td.po-zero,
-.po-wrap table.po-table td.po-zero a { color: #b3bcc7; font-weight: 400; }
+.po-wrap table.po-table td.po-zero a { color: #c3cad3; font-weight: 400; }
+.po-wrap table.po-table td.po-c-cancelled.po-zero,
+.po-wrap table.po-table td.po-c-cancelled.po-zero a { color: #e3a7a3; }
+
+/* Cancelled column: red */
+.po-wrap table.po-table thead th.po-cancelled { background: #fbd5d5; color: #a1211b; }
+.po-wrap table.po-table td.po-c-cancelled { background: #fdecec; color: #b42318; }
+.po-wrap table.po-table td.po-c-cancelled a { color: #b42318; }
+.po-wrap table.po-table td.po-c-cancelled a:hover { background: #b42318; color: #fff; }
+
+/* Soft column tints to guide the eye */
+.po-wrap table.po-table td.po-c-active { background: #f4f8ff; }
+.po-wrap table.po-table td.po-c-not_referred,
+.po-wrap table.po-table td.po-c-prep, .po-wrap table.po-table td.po-c-offer,
+.po-wrap table.po-table td.po-c-tech, .po-wrap table.po-table td.po-c-decision,
+.po-wrap table.po-table td.po-c-paused { background: #fffaf2; }
+.po-wrap table.po-table td.po-c-referred,
+.po-wrap table.po-table td.po-c-supply, .po-wrap table.po-table td.po-c-partial,
+.po-wrap table.po-table td.po-c-full { background: #f5fbf6; }
+.po-wrap table.po-table td.po-c-not_referred { background: #fdf1de; }
+.po-wrap table.po-table td.po-c-referred { background: #e5f4e8; }
+.po-wrap table.po-table td.po-c-active { background: #e8f1fd; }
 
 /* Rows */
 .po-wrap table.po-table tbody tr:hover td { background: #f7faff; }
@@ -91,6 +113,8 @@
   background: #f1f4f8; font-weight: 700; border-top: 2px solid #d5dbe3; border-bottom: 0;
 }
 .po-wrap table.po-table tr.po-totals td.po-name { background: #f1f4f8; }
+.po-wrap table.po-table tr.po-totals td.po-c-cancelled { background: #fbd5d5; color: #a1211b; }
+.po-wrap table.po-table tr.po-totals td.po-c-cancelled a { color: #a1211b; }
 .po-wrap table.po-table tr.po-totals td.po-zero,
 .po-wrap table.po-table tr.po-totals td.po-zero a { color: #8f99a6; }
 

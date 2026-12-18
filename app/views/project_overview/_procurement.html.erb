@@ -5,7 +5,7 @@
 
   # Link to the issue list filtered by tracker and (optionally) status.
   po_link = lambda do |text, tracker_id, key|
-    next text.to_s if text.is_a?(Integer) && text.zero?
+    next (text.is_a?(Integer) ? '–' : text.to_s) if text.is_a?(Integer) && text.zero?
     f = []
     op = {}
     v = {}
@@ -58,7 +58,7 @@
           <tr>
             <th rowspan="3" class="po-name"><%= l(:po_tender_type) %></th>
             <th rowspan="3"><%= l(:po_total) %></th>
-            <th rowspan="3"><%= l(:po_cancelled) %></th>
+            <th rowspan="3" class="po-cancelled"><%= l(:po_cancelled) %></th>
             <th colspan="11" class="po-g1"><%= l(:po_active) %></th>
           </tr>
           <tr>
@@ -85,14 +85,14 @@
             <tr class="<%= cycle('odd', 'even') %>">
               <td class="po-name"><%= po_link.call(row.tracker.name, row.tracker.id, :total) %></td>
               <% cols.each do |k| %>
-                <td class="po-num <%= 'po-strong' if %i[total active not_referred referred].include?(k) %> <%= 'po-zero' if row.counts[k].to_i.zero? %>"><%= po_link.call(row.counts[k], row.tracker.id, k) %></td>
+                <td class="po-num po-c-<%= k %> <%= 'po-strong' if %i[total active not_referred referred].include?(k) %> <%= 'po-zero' if row.counts[k].to_i.zero? %>"><%= po_link.call(row.counts[k], row.tracker.id, k) %></td>
               <% end %>
             </tr>
           <% end %>
           <tr class="po-totals">
             <td class="po-name"><%= l(:po_grand_total) %></td>
             <% cols.each do |k| %>
-              <td class="po-num <%= 'po-strong' if %i[total active not_referred referred].include?(k) %>"><%= po_link.call(stats.totals[k], nil, k) %></td>
+              <td class="po-num po-c-<%= k %> <%= 'po-strong' if %i[total active not_referred referred].include?(k) %>"><%= po_link.call(stats.totals[k], nil, k) %></td>
             <% end %>
           </tr>
         </tbody>
@@ -106,7 +106,7 @@
   <%
     other = RedmineProjectOverview::OtherStats.new(project, po_sub)
     po_link2 = lambda do |text, tracker_id, kind|
-      next text.to_s if text.is_a?(Integer) && text.zero?
+      next (text.is_a?(Integer) ? '–' : text.to_s) if text.is_a?(Integer) && text.zero?
       f = ['status_id']
       op = { 'status_id' => { open: 'o', closed: 'c', total: '*' }[kind] }
       v = {}
