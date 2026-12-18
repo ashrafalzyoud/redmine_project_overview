@@ -28,3 +28,15 @@
   <% end %>
   <em class="info"><%= l(:po_setting_hint) %></em>
 </fieldset>
+<fieldset class="box tabular">
+  <legend><%= l(:po_alerts_title) %></legend>
+  <% [['alert_open_status', :po_set_open_status], ['alert_open_field', :po_set_open_field],
+      ['alert_sale_status', :po_set_sale_status], ['alert_sale_field', :po_set_sale_field],
+      ['alert_start_field', :po_set_start_field], ['alert_end_field', :po_set_end_field],
+      ['alert_decision_days', :po_set_decision_days], ['alert_stale_days', :po_set_stale_days]].each do |key, label| %>
+    <p>
+      <label><%= l(label) %></label>
+      <%= text_field_tag "settings[#{key}]", s[key], size: 20 %>
+    </p>
+  <% end %>
+</fieldset>

@@ -171,3 +171,16 @@
 .po-side .po-legend li span { flex: 1; }
 .po-side .po-legend li b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .po-side .po-legend li em { font-style: normal; font-size: 12px; color: #5a6776; min-width: 44px; text-align: end; font-variant-numeric: tabular-nums; }
+
+/* Follow-up alerts */
+.po-side ul.po-alerts { list-style: none; margin: 0 0 4px; padding: 0; }
+.po-side ul.po-alerts li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; margin: 0 0 6px; border-radius: 8px; font-size: 13.5px; border: 1px solid #edf0f4; }
+.po-side ul.po-alerts li b { font-size: 16px; font-weight: 700; min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+.po-side ul.po-alerts li.po-ok { color: #8f99a6; background: #fafbfc; }
+.po-side ul.po-alerts li.po-warn { background: #fff4f2; border-color: #f7c9c4; color: #7a1f17; }
+.po-side ul.po-alerts li.po-warn b a { display: inline-block; min-width: 28px; padding: 1px 8px; border-radius: 999px; background: #d92d20; color: #fff; text-decoration: none; }
+.po-side ul.po-alerts li.po-warn b a:hover { background: #b42318; }
+.po-side ul.po-alerts li.po-warn-stale { background: #fff8eb; border-color: #f6dcae; color: #7a4a05; }
+.po-side ul.po-alerts li.po-warn-stale b a { background: #f59e0b; }
+.po-side ul.po-alerts li.po-warn-decision_stale { background: #fff8eb; border-color: #f6dcae; color: #7a4a05; }
+.po-side ul.po-alerts li.po-warn-decision_stale b a { background: #f59e0b; }

@@ -18,7 +18,16 @@ module RedmineProjectOverview
     'stage_offer'          => '10,11,118,119,111',
     'stage_tech'           => '12,13,81,82,120,121,122,123,124,125',
     'stage_decision'       => '126,134,84,128,129,130,131,14,15,16,17,127,132,133',
-    'stage_paused'         => '85,86,87'
+    'stage_paused'         => '85,86,87',
+    # Follow-up alerts (بحاجة إلى متابعة)
+    'alert_open_status'    => '111',
+    'alert_open_field'     => '36',
+    'alert_sale_status'    => '11',
+    'alert_sale_field'     => '37',
+    'alert_start_field'    => '27',
+    'alert_end_field'      => '43',
+    'alert_decision_days'  => '90',
+    'alert_stale_days'     => '30'
   }.freeze
 
   def self.settings
@@ -71,4 +80,5 @@ end
 
 require_relative 'redmine_project_overview/procurement_stats'
 require_relative 'redmine_project_overview/other_stats'
+require_relative 'redmine_project_overview/alert_stats'
 require_relative 'redmine_project_overview/hooks'

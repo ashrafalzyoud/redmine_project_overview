@@ -22,7 +22,19 @@
   %>
   <% if active > 0 %>
     <div class="box po-side">
-      <h3><%= l(:po_side_title) %></h3>
+      <% alerts = RedmineProjectOverview::AlertStats.new(project, po_sub) %>
+      <h3><%= l(:po_alerts_title) %></h3>
+      <ul class="po-alerts">
+        <% alerts.items.each do |it| %>
+          <% label = l("po_alert_#{it.key}", days: (it.key == :decision_stale ? RedmineProjectOverview.settings['alert_decision_days'] : RedmineProjectOverview.settings['alert_stale_days'])) %>
+          <li class="<%= it.count.zero? ? 'po-ok' : "po-warn po-warn-#{it.key}" %>">
+            <span><%= label %></span>
+            <b><%= it.count.zero? ? '–' : link_to(it.count, project_issues_path(project, set_filter: 1, f: it.filters[:f], op: it.filters[:op], v: it.filters[:v])) %></b>
+          </li>
+        <% end %>
+      </ul>
+
+      <h3 class="po-side-sub"><%= l(:po_side_title) %></h3>
       <div class="po-donut-row">
         <div class="po-donut" style="background: conic-gradient(<%= donut_all %>)"><div class="po-donut-hole"><b><%= total %></b><small><%= l(:po_total) %></small></div></div>
         <ul class="po-legend">
