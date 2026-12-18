@@ -1,11 +1,31 @@
-/* Project overview tables */
+/* Project overview: fields list and tables */
+#content .splitcontentleft > ul,
+.po-wrap {
+  font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Noto Kufi Arabic', Arial, sans-serif;
+}
+
+/* Project fields (الادارة المختصة، صنف الشراء، السنة ...) */
+#content .splitcontentleft > ul {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px;
+  list-style: none; margin: 0 0 16px; padding: 0;
+}
+#content .splitcontentleft > ul > li {
+  margin: 0; padding: 9px 14px; list-style: none;
+  background: #f6f8fa; border: 1px solid #e1e6ec; border-radius: 8px;
+  font-size: 14.5px; line-height: 1.7; font-weight: 500; color: #1b2733;
+}
+#content .splitcontentleft > ul > li b,
+#content .splitcontentleft > ul > li strong {
+  font-weight: 700; font-size: 14px; color: #4b5866; margin-inline-end: 4px;
+}
+
 .po-wrap { margin: 6px 0 14px; }
 
 .po-wrap .po-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
 .po-wrap .po-chip {
   display: inline-block; padding: 4px 12px; margin: 0;
   border: 1px solid #d5dbe3; border-radius: 999px; background: #fff;
-  font-size: 12px; line-height: 1.5; color: #3a4654; text-decoration: none;
+  font-size: 13px; line-height: 1.5; color: #3a4654; text-decoration: none;
   transition: background .15s, border-color .15s;
 }
 .po-wrap .po-chip:hover { background: #f1f5fa; border-color: #b8c4d3; }
@@ -19,7 +39,7 @@
 .po-wrap table.po-table {
   width: 100%; min-width: 960px; margin: 0; border: 0;
   border-collapse: separate; border-spacing: 0; table-layout: auto;
-  font-size: 13px; color: #25303b; background: #fff;
+  font-size: 14px; color: #25303b; background: #fff;
 }
 .po-wrap table.po-table th,
 .po-wrap table.po-table td {
@@ -28,7 +48,7 @@
   font-variant-numeric: tabular-nums;
 }
 .po-wrap table.po-table thead th {
-  font-size: 12px; font-weight: 600; color: #4b5866; line-height: 1.35;
+  font-size: 13px; font-weight: 700; color: #4b5866; line-height: 1.4;
   white-space: normal; min-width: 62px; border-bottom: 1px solid #e1e6ec;
   background: #f6f8fa;
 }
@@ -78,4 +98,4 @@
 .po-wrap table.po-other { min-width: 0; }
 .po-wrap table.po-other thead th.po-name { background: #f6f8fa; color: #4b5866; }
 
-.po-wrap .po-note { font-size: 12px; color: #8a5200; background: #fdf1de; padding: 6px 10px; border-radius: 6px; margin: 0 0 10px; }
+.po-wrap .po-note { font-size: 13px; color: #8a5200; background: #fdf1de; padding: 6px 10px; border-radius: 6px; margin: 0 0 10px; }
