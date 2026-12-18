@@ -2,7 +2,7 @@
 
 Replaces the issues box on the project overview page (لمحة عامة) with a layout per project type.
 
-Version 0.7.2 implements the procurement layout (عطاءات مشتريات) with KPI cards, charts and follow-up alerts. Other project types keep the core box until their layout is added.
+Version 0.8.0 implements the procurement layout (عطاءات مشتريات) with KPI cards, charts and follow-up alerts. Other project types keep the core box until their layout is added.
 
 ## How it works
 
@@ -44,9 +44,9 @@ The sidebar counts visible batch issues (tracker 128) in either status 43 or 31 
 
 ## Analytics in 0.7.0
 
-The full tender matrix opens first on Overview. Tender details shows the unawarded-stage breakdown. Additional tabs are loaded on demand. The division table uses field 724 and the contact uses 741. A contact ID is shown when no visible contact name can be resolved. Set division to 0 to group by child project. The age clock starts at request date 27. Mean processing time ends at distribution 43. Time in stage uses visible status history, falling back to creation. Month-end figures reconstruct the previous state for currently visible issues only. They cannot reconstruct deleted issues, moved scopes or missing journals.
+The full tender matrix opens first on Overview. Tender details shows the unawarded-stage breakdown. Additional tabs are loaded on demand. The other tracker table appears only on Overview. The age clock starts at request date 27. Time in stage uses visible history, falling back to creation. Opening and sale alerts only apply to trackers 121, 122 and 233. Decision number, year and type use fields 7, 9 and 8 on the tender. Batch company field 372 falls back to the linked company item.
 
-Financial totals exclude cancelled tenders and separate currency 180. Fields are budget 68, award 294, recorded savings 295, submitted 239, paid 292, outstanding 293 and increase 732. Each metric displays its own coverage. Computed savings and payment progress use only matched awarded records. No conversion or substitution for missing amounts is performed.
+Financial statements come exclusively from visible tracker 199 records. Division 12 and year 589 identify the statement. The table displays recorded values in JOD to three decimal places and percentage 461 as entered. No currency conversion is performed. Users with edit access can open each statement in the Redmine editor. Financial totals are not reconstructed from tenders.
 
 Follow-up uses company tracker 126 and deadline 398, at any depth under the nearest visible tender. Batch tracker 128 and date 51 provide the latest dated delivery through today, not evidence of completion. Closed company issues and additional configured completion status IDs are excluded from alerts. Open companies on fully paid tenders appear for review only. The alert windows include today and the next 3, 7 and 15 days for opening, sale and delivery. The company list counts visible company issues, while the headings count distinct tenders per category. Configure IDs under Administration > Plugins. A missing date or an unavailable field is not a zero amount.
 

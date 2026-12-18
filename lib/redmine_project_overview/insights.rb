@@ -1,13 +1,10 @@
-require 'bigdecimal'
-
 module RedmineProjectOverview
+  BID_TRACKERS = [121, 122, 233].freeze
+
   class Insights
-    MONEY = %i[budget award saving submitted paid outstanding increase].freeze
-    FIELDS = {budget: 68, award: 294, saving: 295, submitted: 239, paid: 292,
-              outstanding: 293, increase: 732, currency: 180, owner: 741,
-              division: 724, delivery: 398, batch_date: 51}.freeze
+    FIELDS = {owner: 741, delivery: 398, batch_date: 51}.freeze
     WINDOWS = {opening: 3, sale: 7, delivery: 15}.freeze
-    attr_reader :rows, :previous, :today, :fields, :windows
+    attr_reader :rows, :today, :fields, :windows
 
     def initialize(project, tab)
       @today = Date.current
@@ -23,16 +20,9 @@ module RedmineProjectOverview
       @alerts = {opening: RedmineProjectOverview.ids('alert_open_status'),
                  sale: RedmineProjectOverview.ids('alert_sale_status')}
       projects = project.self_and_descendants.visible.to_a
-      branches = project.children.visible.to_a
-      names = projects.to_h do |p|
-        branch = branches.find { |c| c.lft <= p.lft && c.rgt >= p.rgt }
-        [p.id, (branch || p).name]
-      end
       @rows = []
-      @previous = []
-      scope = Issue.visible.where(project_id: names.keys, tracker_id: RedmineProjectOverview.ids('tracker_ids'))
-      keys = tab == 'money' ? MONEY + [:currency] : %i[start finish opening sale owner division]
-      keys = [] if tab == 'month'
+      scope = Issue.visible.where(project_id: projects.map(&:id), tracker_id: RedmineProjectOverview.ids('tracker_ids'))
+      keys = %i[start finish opening sale owner]
       ids = @fields.values_at(*keys).select(&:positive?).uniq
       custom = IssueCustomField.where(id: ids).includes(:roles, :trackers, :projects).to_a
       allowed = {}
@@ -44,7 +34,7 @@ module RedmineProjectOverview
         values = Hash.new { |h, id| h[id] = {} }
         CustomValue.where(customized_type: 'Issue', customized_id: batch_ids, custom_field_id: ids)
           .pluck(:customized_id, :custom_field_id, :value).each { |id, k, v| values[id][k] = v.presence }
-        history = %w[month stages follow].include?(tab) ? changes(batch_ids) : {}
+        history = changes(batch_ids)
         batch.each do |issue|
           pid = issue.project_id
           valid = allowed[[pid, issue.tracker_id]] ||= custom.select do |cf|
@@ -58,17 +48,14 @@ module RedmineProjectOverview
             raw = values[issue.id][fid]
             data[k] = labels.fetch([fid, raw], raw)
           end
-          row = {issue: issue, stage: stage(issue.status_id), data: data,
-                 branch: @fields[:division].positive? ? data[:division] : names[pid]}
-          if %w[month stages follow].include?(tab)
-            apply_history(row, history.fetch(issue.id, []))
-          end
-          check_dates(row) unless %w[month money].include?(tab)
+          row = {issue: issue, stage: stage(issue.status_id), data: data}
+          apply_history(row, history.fetch(issue.id, []))
+          check_dates(row)
           @rows << row
         end
       end
       resolve_contacts if keys.include?(:owner) && custom.any? { |f| f.id == @fields[:owner] && f.field_format == 'contact' }
-      load_companies if %w[branches follow].include?(tab) && @fields[:delivery].positive? && @settings.fetch('company_tracker', '126').to_i.positive?
+      load_companies if tab == 'follow' && @fields[:delivery].positive? && @settings.fetch('company_tracker', '126').to_i.positive?
     end
 
     def delivery_enabled?
@@ -82,31 +69,6 @@ module RedmineProjectOverview
       active = total - cancelled
       {total: total, cancelled: cancelled, active: active, referred: referred,
        not_referred: active - referred, rate: RedmineProjectOverview.rate(active: active, referred: referred)}
-    end
-
-    def self.amount(value)
-      n = BigDecimal(value.to_s, exception: false)
-      n if n&.finite?
-    end
-
-    def self.finance(rows)
-      totals = MONEY.to_h do |k|
-        amounts = rows.filter_map { |r| amount(r[:data][k]) }
-        [k, [amounts.sum, amounts.size]]
-      end
-      pairs = rows.filter_map do |r|
-        next unless %w[supply partial full].include?(r[:stage])
-        budget, award = %i[budget award].map { |k| amount(r[:data][k]) }
-        budget - award if budget && award
-      end
-      totals[:difference] = [pairs.sum, pairs.size]
-      paid = rows.filter_map do |r|
-        next unless %w[supply partial full].include?(r[:stage])
-        a, b = %i[paid award].map { |k| amount(r[:data][k]) }
-        [a,b] if a && b && b.positive?
-      end
-      totals[:progress] = [paid.empty? ? nil : paid.sum(&:first) * 100 / paid.sum(&:last), paid.size]
-      totals
     end
 
     private
@@ -189,7 +151,7 @@ module RedmineProjectOverview
       parent[bucket] |= [:delivery] if [:late, :soon, :quality].include?(bucket)
       dated = deliveries.select { |_,d| d && d <= @today }
       (parent[:companies] ||= []) << {issue: company, due: due, bucket: bucket || :later,
-        count: deliveries.size, dated: dated.size, latest: dated.max_by(&:last), configured: configured}
+        batches: deliveries.map(&:first), count: deliveries.size, dated: dated.size, latest: dated.max_by(&:last), configured: configured}
     end
 
     def stage(id)
@@ -206,14 +168,8 @@ module RedmineProjectOverview
 
     def apply_history(row, events)
       issue = row[:issue]
-      cutoff = @today.beginning_of_month.in_time_zone
-      prior = row[:stage]
-      entered = nil
-      events.each do |_, time, old|
-        prior = stage(old) if time >= cutoff
-        entered ||= time if stage(old) != row[:stage]
-      end
-      @previous << {stage: prior} if issue.created_on < cutoff
+      change = events.find { |_, _, old| stage(old) != row[:stage] }
+      entered = change && change[1]
       row[:days] = (@today - (entered || issue.created_on).in_time_zone.to_date).to_i
     end
 
@@ -227,8 +183,6 @@ module RedmineProjectOverview
       data = row[:data]
       issue = row[:issue]
       start = date(data[:start])
-      finish = date(data[:finish])
-      row[:duration] = (finish - start).to_i if start && finish && finish >= start && finish <= @today && row[:stage] != 'cancelled'
       row[:age] = (@today - start).to_i if start && start <= @today
       row[:late], row[:soon], row[:quality] = [], [], []
       return if %w[cancelled full].include?(row[:stage])
@@ -240,6 +194,7 @@ module RedmineProjectOverview
       if row[:age] && row[:age] >= @settings['alert_decision_days'].to_i && data.key?(:finish) && !date(data[:finish])
         row[:late] << :decision
       end
+      return unless RedmineProjectOverview::BID_TRACKERS.include?(issue.tracker_id)
       @alerts.each do |k, statuses|
         next unless statuses.include?(issue.status_id) && data.key?(k)
         deadline = date(data[k])

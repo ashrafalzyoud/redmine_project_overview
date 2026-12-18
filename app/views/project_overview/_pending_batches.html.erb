@@ -1,4 +1,5 @@
 <% pending = RedmineProjectOverview::PendingBatches.new(scope).rows %>
+<% fields = RedmineProjectOverview::ReportFields.new(self, pending.flatten) %>
 <h3 id="poi-pending"><%= l(:poi_pending) %> · <%= pending.size %></h3>
 <% pending.group_by { |batch, _, _| batch.status }.each do |status, list| %>
   <details class="poi-items" open>
@@ -6,13 +7,18 @@
     <table class="list">
       <thead><tr>
         <th><%= l(:poi_batch) %></th><th><%= l(:poi_companies) %></th>
-        <th><%= l(:poi_tender) %></th><th><%= l(:field_updated_on) %></th>
+        <th><%= l(:poi_tender) %></th><% [372,7,9,8].each do |id| %><th><%= l("poi_cf_#{id}") %></th><% end %>
+        <th><%= l(:field_updated_on) %></th>
       </tr></thead>
       <tbody>
         <% list.each do |batch, company, tender| %>
           <tr>
             <% [batch, company, tender].each do |item| %>
               <td><%= item ? link_to("##{item.id} #{item.subject}", issue_path(item)) : '—' %></td>
+            <% end %>
+            <td><%= fields.value(372, batch, company) %></td>
+            <% RedmineProjectOverview::ReportFields::DECISION.each do |id| %>
+              <td><%= fields.value(id, tender, company, batch) %></td>
             <% end %>
             <td><%= format_time(batch.updated_on) %></td>
           </tr>

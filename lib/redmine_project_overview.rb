@@ -1,4 +1,8 @@
 module RedmineProjectOverview
+  def self.issue_columns
+    (Array(Setting.issue_list_default_columns).map(&:to_s) + %w[subject cf_7 cf_9 cf_8 cf_372]).uniq
+  end
+
   # All ids below can be changed from Administration > Plugins > Configure.
   DEFAULT_SETTINGS = {
     # Project custom field that holds the project type (صنف الشراء(مشروع))
@@ -101,4 +105,5 @@ require_relative 'redmine_project_overview/other_stats'
 require_relative 'redmine_project_overview/alert_stats'
 require_relative 'redmine_project_overview/insights'
 require_relative 'redmine_project_overview/pending_batches'
+require_relative 'redmine_project_overview/report_fields'
 require_relative 'redmine_project_overview/hooks'

@@ -245,3 +245,13 @@
 .poi-tools button{background:#fff;color:#184887;border:1px solid #cbd8e9;padding:6px 10px;border-radius:6px;cursor:pointer}
 .poi-items{overflow:auto}
 @media print{.poi-tools{display:none}.po-scroll,.poi,.poi-items{overflow:visible!important}.po-nav a:not(.current){display:none}.poi-grid>div{break-inside:avoid}}
+
+.poi table.list th { white-space: normal; min-width: 72px; line-height: 1.45; }
+.poi table.list td { white-space: normal; min-width: 72px; font-variant-numeric: tabular-nums; }
+.poi table.list td:first-child, .poi table.list td:nth-child(2) { min-width: 130px; }
+.poi table.poi-finance td { min-width: 88px; }
+.poi table.poi-finance td[dir=ltr] { white-space: nowrap; text-align: center; }
+.poi table.poi-finance .po-chip { background:#1858ab; color:white; font-weight:600; }
+.poi table.poi-finance .po-chip:hover { background:#103e7a; }
+.poi table.poi-finance td:first-child { position:sticky; inset-inline-start:0; background:#f3f7fc; z-index:1; }
+.poi .poi-items small { color: #43586e; font-size: 12px; }

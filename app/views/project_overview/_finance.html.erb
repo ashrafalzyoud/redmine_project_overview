@@ -1,0 +1,62 @@
+<%
+  model = RedmineProjectOverview::ReportFields
+  records = Issue.visible.where(project_id: scope.self_and_descendants.select(:id), tracker_id: 199)
+                 .includes(:project).order(:project_id, :id).to_a
+  fields = model.new(self, records, model::FINANCE + model::DECISION)
+  groups = records.group_by { |item| fields.value(589, item) }
+  columns = model::AMOUNTS + [461]
+  titles = IssueCustomField.where(id: model::FINANCE).pluck(:id, :name).to_h
+%>
+<section class="poi">
+  <% if records.empty? %>
+    <p class="nodata"><%= l(:label_no_data) %> · #199</p>
+  <% else %>
+    <p class="poi-info"><%= l(:poi_jod) %></p>
+    <% groups.sort_by(&:first).reverse_each do |year, items| %>
+      <h3><%= l(:poi_finance_year) %> · <%= year %></h3>
+      <div class="po-scroll">
+        <table class="list poi-finance">
+          <thead><tr>
+            <th><%= l(:poi_division) %></th>
+            <% columns.each do |id| %><th><%= titles[id] || "##{id}" %></th><% end %>
+            <th><%= l(:field_updated_on) %></th>
+            <th><%= l(:poi_update_money) %></th>
+          </tr></thead>
+          <tbody>
+            <% items.sort_by { |item| [fields.value(12, item), item.id] }.each do |item| %>
+              <% division = fields.value(12, item) %>
+              <tr>
+                <td><%= link_to "#{division == '—' ? item.project.name : division} · ##{item.id}", issue_path(item), title: item.subject %></td>
+                <% columns.each do |id| %>
+                  <% amount = fields.amount(item, id) %>
+                  <td dir="ltr"><%= amount ? number_with_precision(amount, precision: id == 461 ? 2 : 3, delimiter: ',') + (id == 461 ? '%' : '') : '—' %></td>
+                <% end %>
+                <td><%= format_time(item.updated_on) %></td>
+                <td>
+                  <% if item.respond_to?(:attributes_editable?) ? item.attributes_editable? : item.editable? %>
+                    <%= link_to l(:poi_update_money), edit_issue_path(item, back_url: request.fullpath ), class: 'po-chip' %>
+                  <% else %>—<% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <details class="poi-items">
+        <summary><%= l(:poi_finance_details) %></summary>
+        <table class="list"><thead><tr>
+          <th><%= l(:label_issue) %></th>
+          <% model::SUPPORT.each do |id| %><th><%= titles[id] || "##{id}" %></th><% end %>
+          <% model::DECISION.each do |id| %><th><%= l("poi_cf_#{id}") %></th><% end %>
+        </tr></thead><tbody>
+          <% items.each do |item| %>
+            <tr>
+              <td><%= link_to "##{item.id} #{item.subject}", issue_path(item) %></td>
+              <% (model::SUPPORT + model::DECISION).each do |id| %><td><%= fields.value(id, item) %></td><% end %>
+            </tr>
+          <% end %>
+        </tbody></table>
+      </details>
+    <% end %>
+  <% end %>
+</section>

@@ -33,7 +33,7 @@
           <% label = l("po_alert_#{it.key}", days: (it.key == :decision_stale ? RedmineProjectOverview.settings['alert_decision_days'] : RedmineProjectOverview.settings['alert_stale_days'])) %>
           <li class="<%= it.count.zero? ? 'po-ok' : "po-warn po-warn-#{it.key}" %>">
             <span><%= label %></span>
-            <b><%= it.count.zero? ? '–' : link_to(it.count, project_issues_path(project, set_filter: 1, f: it.filters[:f], op: it.filters[:op], v: it.filters[:v])) %></b>
+            <b><%= it.count.zero? ? '–' : link_to(it.count, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: it.filters[:f], op: it.filters[:op], v: it.filters[:v])) %></b>
           </li>
         <% end %>
       </ul>

@@ -1,5 +1,6 @@
 require 'minitest/autorun'
 require 'date'
+require_relative '../lib/redmine_project_overview/report_fields'
 require 'erb'
 require 'yaml'
 require_relative '../lib/redmine_project_overview/insights'
@@ -40,27 +41,43 @@ class InsightsTest < Minitest::Test
     assert_equal [:delivery], tender[:late]
   end
 
-  def test_financial_progress_uses_matched_records
-    rows = [{stage: 'partial', data: {budget: '110.123', award: '100', paid: '30'}},
-            {stage: 'supply', data: {budget: '70', award: '75'}},
-            {stage: 'stage_offer', data: {budget: '10', award: '15', paid: '10'}}]
-    totals = Model.finance(rows)
-    assert_equal [BigDecimal('5.123'),2], totals[:difference]
-    assert_equal [30,1], totals[:progress]
-    assert_equal [BigDecimal('190.123'),3], totals[:budget]
-    assert_equal [0,0], totals[:saving]
+  def test_finance_fields_and_jod
+    fields = RedmineProjectOverview::ReportFields
+    assert_equal [456,608,458,459,488,460,465], fields::AMOUNTS
+    assert_empty [180,68,294,295] & fields::FINANCE
+    assert_empty [12,589,461] - fields::FINANCE
+    report = fields.allocate
+    item = Struct.new(:id).new(1)
+    report.instance_variable_set(:@values, {[1,456] => ['0'], [1,458] => ['123.456'], [1,459] => [], [1,460] => ['NaN']})
+    report.stub(:allowed?, true) do
+      assert_equal 0, report.amount(item,456)
+      assert_equal BigDecimal('123.456'), report.amount(item,458)
+      assert_nil report.amount(item,459)
+      assert_nil report.amount(item,460)
+    end
+    report.stub(:allowed?, false) { assert_nil report.amount(item,458) }
   end
 
-  def test_zero_and_missing_are_different
-    assert_equal [0,1], Model.finance([{data: {paid: '0'}}])[:paid]
-    assert_equal [nil,0], Model.finance([])[:progress]
-    [nil, '', 'NaN','Infinity','abc'].each { |value| assert_nil Model.amount(value) }
+  def test_bid_alert_scope
+    @report.instance_variable_set(:@alerts, {opening: [111], sale: [11]})
+    @report.instance_variable_set(:@stale_before, Time.now - 60)
+    issue = Struct.new(:tracker_id, :status_id, :updated_on)
+    [121,122,123,124,233,234,235].each do |id|
+      row = {issue: issue.new(id,111,Time.now), stage: 'stage_offer', data: {opening: (@today - 1).to_s}}
+      @report.send(:check_dates,row)
+      eligible = [121,122,233].include?(id)
+      assert_equal eligible, row[:late].include?(:opening)
+      row[:issue].status_id = 11
+      row[:data][:sale] = (@today + 1).to_s
+      @report.send(:check_dates,row)
+      assert_equal eligible, row[:soon].include?(:sale)
+    end
   end
 
   def test_dates_and_mapping
     assert_nil @report.send(:date,'2026-13-01')
     assert_equal @today, @report.send(:date,'2026-12-19')
-    assert_equal [68,294,295,180,724,741], Model::FIELDS.values_at(:budget,:award,:saving,:currency,:division,:owner)
+    assert_equal [741,398,51], Model::FIELDS.values_at(:owner,:delivery,:batch_date)
   end
 
   def test_locales

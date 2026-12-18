@@ -2,7 +2,9 @@
   <summary><%= name %> <b><%= items.size %></b></summary>
   <% items.each do |r| %>
     <div>
-      <%= link_to "##{r[:issue].id} #{r[:issue].subject}", issue_path(r[:issue]) %>
+      <span><%= link_to "##{r[:issue].id} #{r[:issue].subject}", issue_path(r[:issue]) %>
+        <br><small><%= RedmineProjectOverview::ReportFields::DECISION.map { |id| "#{l("poi_cf_#{id}")} #{fields.value(id, r[:issue])}" }.join(' · ') %></small>
+      </span>
       <span><%= r[:stage] == 'unknown' ? l(:poi_unknown) : l("po_#{r[:stage]}") %></span>
       <span><%= r[:data][:owner] %></span>
       <span><%= "#{r[:days]} #{l(:poi_days)}" if r[:days] %>
@@ -11,7 +13,7 @@
           <%= l("poi_#{k}") %> <%= r[:data][k == :decision ? :start : k] %>
         <% end %>
         <% Array(r[:companies]).each do |c| %>
-          <%= link_to "##{c[:issue].id} · #{c[:due] || '—'}", issue_path(c[:issue]) %>
+          <%= link_to "##{c[:issue].id} · #{fields.value(372, c[:issue], *c[:batches])} · #{c[:due] || '—'}", issue_path(c[:issue]) %>
         <% end %>
       </span>
     </div>

@@ -18,7 +18,7 @@ module RedmineProjectOverview
       parents = Hash.new { |h, k| h[k] = [] }
       batches.map(&:root_id).uniq.each_slice(400) do |ids|
         Issue.visible.where(root_id: ids, tracker_id: @tenders + [@company])
-             .select(:id, :subject, :root_id, :tracker_id, :lft, :rgt).each do |item|
+             .select(:id, :project_id, :subject, :root_id, :tracker_id, :lft, :rgt).each do |item|
           parents[item.root_id] << item
         end
       end

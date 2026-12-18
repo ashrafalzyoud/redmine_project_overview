@@ -9,6 +9,7 @@ module RedmineProjectOverview
       @sub = sub
       @project_ids = (sub || project).self_and_descendants.pluck(:id)
       @tender = RedmineProjectOverview.ids('tracker_ids')
+      @bids = @tender & RedmineProjectOverview::BID_TRACKERS
       @done = RedmineProjectOverview.ids('cancelled') + RedmineProjectOverview.ids('full')
       @today = Date.current
       @items = build
@@ -36,7 +37,7 @@ module RedmineProjectOverview
       op = { 'tracker_id' => '=' }
       v = { 'tracker_id' => @tender.map(&:to_s) }
       extra.each do |name, (o, vals)|
-        f << name; op[name] = o; v[name] = vals unless vals.nil?
+        f |= [name]; op[name] = o; v[name] = vals unless vals.nil?
       end
       if @sub
         f << 'subproject_id'; op['subproject_id'] = '='; v['subproject_id'] = [@sub.id.to_s]
@@ -49,22 +50,24 @@ module RedmineProjectOverview
     def build
       list = []
 
-      open_status = RedmineProjectOverview.ids('alert_open_status')
-      open_field = s('alert_open_field').to_i
-      yesterday = (@today - 1).to_s
-      list << Item.new(
-        key: :open_passed,
-        count: with_date(open_field, '<', @today).where(status_id: open_status).count,
-        filters: filters('status_id' => ['=', (open_status - @done).map(&:to_s)], "cf_#{open_field}" => ['<=', [yesterday]])
-      )
+      unless @bids.empty?
+        open_status = RedmineProjectOverview.ids('alert_open_status')
+        open_field = s('alert_open_field').to_i
+        yesterday = (@today - 1).to_s
+        list << Item.new(
+          key: :open_passed,
+          count: with_date(open_field, '<', @today).where(status_id: open_status, tracker_id: @bids).count,
+          filters: filters('tracker_id' => ['=', @bids.map(&:to_s)], 'status_id' => ['=', (open_status - @done).map(&:to_s)], "cf_#{open_field}" => ['<=', [yesterday]])
+        )
 
-      sale_status = RedmineProjectOverview.ids('alert_sale_status')
-      sale_field = s('alert_sale_field').to_i
-      list << Item.new(
-        key: :sale_ended,
-        count: with_date(sale_field, '<', @today).where(status_id: sale_status).count,
-        filters: filters('status_id' => ['=', sale_status.map(&:to_s)], "cf_#{sale_field}" => ['<=', [yesterday]])
-      )
+        sale_status = RedmineProjectOverview.ids('alert_sale_status')
+        sale_field = s('alert_sale_field').to_i
+        list << Item.new(
+          key: :sale_ended,
+          count: with_date(sale_field, '<', @today).where(status_id: sale_status, tracker_id: @bids).count,
+          filters: filters('tracker_id' => ['=', @bids.map(&:to_s)], 'status_id' => ['=', (sale_status - @done).map(&:to_s)], "cf_#{sale_field}" => ['<=', [yesterday]])
+        )
+      end
 
       start_field = s('alert_start_field').to_i
       end_field = s('alert_end_field').to_i

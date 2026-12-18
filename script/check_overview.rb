@@ -5,7 +5,7 @@ abort 'No access to this project' unless User.current.allowed_to?(:view_issues, 
 abort 'Procurement layout not selected' unless RedmineProjectOverview.layout_for(project) == :procurement
 stats = RedmineProjectOverview::ProcurementStats.new(project)
 puts "Tender count: #{stats.totals[:total]}"
-%w[branches stages money follow month].each do |tab|
+%w[stages follow].each do |tab|
   report = RedmineProjectOverview::Insights.new(project, tab)
   totals = RedmineProjectOverview::Insights.counts(report.rows)
   %i[total active referred cancelled not_referred].each do |key|
@@ -17,10 +17,7 @@ puts "Tender count: #{stats.totals[:total]}"
     puts "Pending batches: #{pending.count}"
     puts "Company deadlines configured: #{report.delivery_enabled?}"
     puts "Visible companies: #{report.rows.sum { |r| Array(r[:companies]).size }}"
-  elsif tab == 'money'
-    report.rows.reject { |r| r[:stage] == 'cancelled' }.group_by { |r| r[:data][:currency] }.each do |currency, list|
-      RedmineProjectOverview::Insights.finance(list) if currency.present?
-    end
   end
   puts "#{tab} OK"
 end
+puts "Visible financial records: #{Issue.visible.where(project_id: project.self_and_descendants.select(:id), tracker_id: 199).count}"

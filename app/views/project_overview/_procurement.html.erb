@@ -3,7 +3,7 @@
   po_sub = po_children.find { |c| c.id.to_s == params[:ovsub].to_s }
   stats = (@po_stats ||= RedmineProjectOverview::ProcurementStats.new(project, po_sub))
   po_total_rate = RedmineProjectOverview.rate(stats.totals)
-  tabs = %w[overview details branches stages money follow month]
+  tabs = %w[overview details stages money follow]
   tab = tabs.include?(params[:ovtab]) ? params[:ovtab] : 'overview'
 
   # Link to the issue list filtered by tracker and (optionally) status.
@@ -37,13 +37,13 @@
     else
       f << 'subproject_id'; op['subproject_id'] = '*'
     end
-    link_to text, project_issues_path(project, set_filter: 1, f: f, op: op, v: v)
+    link_to text, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v)
   end
 %>
 
 <div class="po-wrap po-<%= tab %>" id="po-wrap">
 
-  <% if tab != 'overview' %>
+  <% unless %w[overview money].include?(tab) %>
     <%= render partial: 'project_overview/kpis', locals: {stats: stats, po_link: po_link, po_total_rate: po_total_rate} %>
   <% end %>
   <% if po_children.any? %>
@@ -65,7 +65,9 @@
     </span>
   </nav>
   <%= javascript_include_tag 'overview_tools', plugin: 'redmine_project_overview', defer: true %>
-  <% if stats.rows.empty? && tab != 'follow' %>
+  <% if tab == 'money' %>
+    <%= render partial: 'project_overview/finance', locals: {scope: po_sub || project} %>
+  <% elsif stats.rows.empty? && tab != 'follow' %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% elsif tab != 'overview' %>
     <%= render partial: 'project_overview/insights', locals: {tab: tab, scope: po_sub || project, project: project, stats: stats} %>
@@ -127,7 +129,6 @@
 
   <% if tab == 'overview' %>
     <%= render partial: 'project_overview/kpis', locals: {stats: stats, po_link: po_link, po_total_rate: po_total_rate} %>
-  <% end %>
   <%
     other = RedmineProjectOverview::OtherStats.new(project, po_sub)
     po_link2 = lambda do |text, tracker_id, kind|
@@ -143,7 +144,7 @@
       else
         f << 'subproject_id'; op['subproject_id'] = '*'
       end
-      link_to text, project_issues_path(project, set_filter: 1, f: f, op: op, v: v)
+      link_to text, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v)
     end
   %>
   <% if other.rows.any? %>
@@ -169,6 +170,7 @@
         </tbody>
       </table>
     </div>
+  <% end %>
   <% end %>
 </div>
 <%= javascript_tag "(function(){var w=document.getElementById('po-wrap');var b=document.querySelector('#content .splitcontentleft > div.issues.box');if(!w||!b)return;var split=b.closest('.splitcontent');if(split){split.classList.add('po-layout');if(w.classList.contains('po-overview'))b.parentNode.prepend(b);}var t=b.querySelector('table.issue-report');if(t){t.parentNode.insertBefore(w,t);}else{var h=b.querySelector('h3');if(h){h.after(w);}else{b.appendChild(w);}}})();" %>
