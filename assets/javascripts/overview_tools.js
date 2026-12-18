@@ -13,8 +13,8 @@
     const lines = [];
     const add = values => lines.push(values.map(field).join(','));
     wrap.querySelectorAll('.po-kpi').forEach(k => add(Array.from(k.children, c => c.textContent)));
-    wrap.querySelectorAll('.poi h3, .poi summary, .poi-info, .poi-grid>div, .poi-bar, .poi-items>div, tr').forEach(row => {
-      if (row.matches('h3,summary,.poi-info')) add([row.textContent]);
+    wrap.querySelectorAll('.poi h3, .po-counts>span, .poi summary, .poi-info, .poi-grid>div, .poi-bar, .poi-items>div, tr').forEach(row => {
+      if (row.matches('h3,summary,.poi-info,.po-counts>span')) add([row.textContent]);
       else if (row.matches('.poi-grid>div')) add([row.firstChild.textContent, ...Array.from(row.children, c => c.textContent)]);
       else add(Array.from(row.children, c => c.textContent));
     });

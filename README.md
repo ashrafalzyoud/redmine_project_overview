@@ -1,6 +1,6 @@
 # redmine_project_overview
 
-Version 0.9.1 adds a separate project tab immediately after Overview. Redmine's project overview, members, project fields and issue table remain unchanged.
+Version 0.9.2 adds a separate project tab immediately after Overview. Redmine's project overview, members, project fields and issue table remain unchanged.
 
 ## Activation and upgrade
 
@@ -40,6 +40,10 @@ Then open Administration > Plugins > Redmine Project Overview > Configure to adj
 | Partly paid / fully paid | 20 / 21 |
 
 A status that is in no group counts as "not awarded" without a stage, and a note appears under the table.
+
+## Follow-up
+
+Four panels separate batches, companies, tender deadlines and data quality. Batch rows show submitted amount 239 from the batch itself, including zero. Company name 372 falls back to the linked company when the batch has no value. Decision fields 7, 9 and 8 prefer the ancestor tender. Company deadline counts refer to company issues. The data quality count is the number of distinct affected tenders.
 
 ## Pending batches in 0.7.1
 

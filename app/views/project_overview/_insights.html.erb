@@ -1,31 +1,43 @@
 <%
-  model = RedmineProjectOverview::Insights
-  report = model.new(scope, tab)
-  rows = report&.rows || []
+  report = RedmineProjectOverview::Insights.new(scope, tab)
+  rows = report.rows
   labels = ->(key) { l("poi_#{key}") }
   records = rows.flat_map { |r| [r[:issue]] + Array(r[:companies]).flat_map { |c| [c[:issue], *c[:batches]] } }
   fields = RedmineProjectOverview::ReportFields.new(self, records)
+  companies = rows.flat_map { |r| Array(r[:companies]).map { |c| [r,c] } }
   group = ->(name, items) { render partial: 'project_overview/items', locals: {name: name, items: items, fields: fields} }
+  company_group = ->(title, list) { render partial: 'project_overview/companies', locals: {fields: fields, title: title, companies: list} }
+  reasons = %i[decision opening sale]
 %>
-<section class="poi">
+<div class="poi po-followup">
   <%= render partial: 'project_overview/pending_batches', locals: {scope: scope} %>
-  <% unless report.delivery_enabled? %><p class="poi-info"><%= labels.call(:disabled) %></p><% end %>
-  <% all_companies = rows.flat_map { |r| Array(r[:companies]).map { |c| [r,c] } } %>
-  <% if all_companies.any? %>
-    <p class="poi-info"><%= labels.call(:batch_note) %></p>
-    <%= render partial: 'project_overview/companies', locals: {fields: fields, title: labels.call(:companies), companies: all_companies} %>
-  <% end %>
-  <% %i[late soon quality].each do |key| %>
-    <h3 class="poi-<%= key %>"><%= labels.call(key) %> · <%= rows.count { |r| r[key].any? } %></h3>
-    <% rows.flat_map { |r| r[key] }.uniq.each do |reason| %>
-      <% title = labels.call(reason); title += " (#{report.windows[reason]} #{labels.call(:days)})" if key == :soon %>
-      <% selected = rows.select { |r| r[key].include?(reason) } %>
-      <% if reason == :delivery %>
-        <% companies = selected.flat_map { |r| r[:companies].select { |c| c[:bucket] == key }.map { |c| [r,c] } } %>
-        <%= render partial: 'project_overview/companies', locals: {fields: fields, title: title, companies: companies} %>
-      <% else %>
+  <section class="po-frame po-company-frame">
+    <h3><%= l(:poi_company_frame) %></h3>
+    <% unless report.delivery_enabled? %><p class="poi-info"><%= labels.call(:disabled) %></p><% end %>
+    <%= company_group.call(labels.call(:companies), companies) %>
+    <%= company_group.call(l(:poi_overdue_delivery), companies.select { |_,c| c[:bucket] == :late }) %>
+    <%= company_group.call(l(:poi_upcoming_delivery, days: report.windows[:delivery]), companies.select { |_,c| c[:bucket] == :soon }) %>
+  </section>
+  <section class="po-frame po-tender-frame">
+    <h3><%= l(:poi_tender_frame) %></h3>
+    <% %i[late soon].each do |key| %>
+      <% reasons.each do |reason| %>
+        <% selected = rows.select { |r| r[key].include?(reason) } %>
+        <% next if selected.empty? && key == :soon %>
+        <% title = labels.call(reason) %>
+        <% title = l(:poi_upcoming, name: title, days: report.windows[reason]) if key == :soon %>
         <%= group.call(title, selected) %>
       <% end %>
     <% end %>
-  <% end %>
-</section>
+  </section>
+  <section class="po-frame po-review">
+    <h3><%= labels.call(:quality) %> <b><%= rows.count { |r| r[:quality].any? } %></b></h3>
+    <% rows.flat_map { |r| r[:quality] }.uniq.each do |reason| %>
+      <% if reason == :delivery %>
+        <%= company_group.call(labels.call(:delivery), companies.select { |_,c| c[:bucket] == :quality }) %>
+      <% else %>
+        <%= group.call(labels.call(reason), rows.select { |r| r[:quality].include?(reason) }) %>
+      <% end %>
+    <% end %>
+  </section>
+</div>

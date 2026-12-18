@@ -17,9 +17,6 @@
         <% ((Array(r[:late]) + Array(r[:soon])) - [:delivery]).each do |k| %>
           <%= l("poi_#{k}") %> <%= r[:data][k == :decision ? :start : k] %>
         <% end %>
-        <% Array(r[:companies]).each do |c| %>
-          <%= link_to "##{c[:issue].id} · #{fields.value(372, c[:issue], *c[:batches])} · #{c[:due] || '—'}", issue_path(c[:issue]) %>
-        <% end %>
       </td>
     </tr>
   <% end %>

@@ -240,4 +240,38 @@
 .poi table.poi-finance .po-chip { background:#1858ab; color:white; font-weight:600; }
 .poi table.poi-finance .po-chip:hover { background:#103e7a; }
 .poi table.poi-finance td:first-child { position:sticky; inset-inline-start:0; background:#f3f7fc; z-index:1; }
-.poi .poi-items small { color: #43586e; font-size: 12px; }
+.po-followup { display:grid; gap:14px; }
+.po-frame {
+  --accent:#245baa; --tint:#edf5ff;
+  min-width:0; padding:14px; border-radius:12px; border:1px solid #d8e2ee;
+  border-inline-start:4px solid var(--accent); background:white;
+  display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));
+}
+.po-company-frame { --accent:#087566; --tint:#e8f7f3; }
+.po-tender-frame { --accent:#5740a6; --tint:#f2efff; }
+.po-review { --accent:#965410; --tint:#fff4df; }
+.po-followup .po-frame h3 {
+  grid-column:1/-1; margin:0 0 4px!important; color:var(--accent); font-size:16px;
+  display:flex; align-items:center; gap:10px;
+}
+.po-frame .po-counts,.po-frame .poi-info {grid-column:1/-1}
+.po-counts {display:flex; flex-wrap:wrap; gap:8px; margin-bottom:3px}
+.po-counts span,.po-frame h3 b,.po-frame summary b {
+  padding:3px 11px; border-radius:8px; color:var(--accent); background:var(--tint);
+  font-variant-numeric:tabular-nums;
+}
+.po-counts span b {margin-inline-start:8px}
+.po-frame .poi-items {min-width:0; margin:0; padding:0; border-color:#dce5ef}
+.po-frame .poi-items[open] {grid-column:1/-1}
+.po-frame .poi-items summary {padding:9px 12px; line-height:24px; color:#253d58}
+.po-frame summary b {float:inline-end; padding-block:0}
+.po-frame summary:hover,.po-frame details[open] summary {background:var(--tint)}
+.po-frame table.list {margin:0; width:100%; border:0; font-size:13px}
+.po-frame table.list th {background:#f5f8fc; color:#364e67; padding:10px 6px}
+.po-frame table.list td {padding:8px 6px; text-align:center}
+.po-frame table.po-compact td:first-child {width:8%; min-width:76px; font-weight:600}
+.po-frame table.po-compact td:nth-child(2) {width:30%; min-width:200px; text-align:start}
+.po-frame table.po-compact td:nth-child(3) {width:21%; min-width:155px; text-align:start}
+.po-payments table.po-compact td:last-child {white-space:nowrap; color:#16584e; font-weight:600}
+.po-frame table.list tbody tr:hover td {background:#f2f7ff}
+@media print { .po-frame {display:block} .po-frame .poi-items {margin:5px 0} }
