@@ -2,7 +2,8 @@
 project = Project.find(ENV.fetch('OV_PROJECT'))
 User.current = User.find(Integer(ENV.fetch('OV_USER')))
 abort 'No access to this project' unless User.current.allowed_to?(:view_issues, project)
-abort 'Procurement layout not selected' unless RedmineProjectOverview.layout_for(project) == :procurement
+abort 'Dashboard disabled, role not authorized, or unsupported project' unless RedmineProjectOverview.dashboard?(project)
+puts "Finance access: #{RedmineProjectOverview.finance_access?(project)}"
 stats = RedmineProjectOverview::ProcurementStats.new(project)
 puts "Tender count: #{stats.totals[:total]}"
 %w[stages follow].each do |tab|

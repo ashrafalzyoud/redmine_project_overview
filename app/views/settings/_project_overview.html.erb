@@ -34,9 +34,9 @@
   <%= text_field_tag 'settings[tracker_ids]', s['tracker_ids'], size: 50 %>
 </p>
 <p>
-  <label><%= l(:po_setting_hide_members) %></label>
-  <%= hidden_field_tag 'settings[hide_members_box]', '0', id: nil %>
-  <%= check_box_tag 'settings[hide_members_box]', '1', s['hide_members_box'].to_s == '1' %>
+  <label><%= l(:po_setting_dashboard_landing) %></label>
+  <%= hidden_field_tag 'settings[dashboard_landing]', '0', id: nil %>
+  <%= check_box_tag 'settings[dashboard_landing]', '1', s['dashboard_landing'].to_s == '1' %>
 </p>
 <fieldset class="box tabular" id="po-status-groups" data-error="<%= l(:po_overlap_warning) %>">
   <%= javascript_include_tag 'overview_settings', plugin: 'redmine_project_overview', defer: true %>

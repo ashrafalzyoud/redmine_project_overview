@@ -1,4 +1,9 @@
 ar:
+  po_dashboard: "لوحة المؤشرات"
+  project_module_procurement_dashboard: "لوحة المؤشرات"
+  permission_view_procurement_dashboard: "عرض لوحة المؤشرات"
+  permission_update_procurement_finance: "تحديث وتعديل الموقف المالي"
+  po_setting_dashboard_landing: "فتح لوحة المؤشرات عند الضغط على اسم المشروع للمستخدمين المخوّلين"
   po_all: "الكل"
   po_tender_type: "نوع العطاء"
   po_total: "الإجمالي"
@@ -22,7 +27,6 @@ ar:
   po_setting_trackers: "أرقام تراكرات العطاءات بالترتيب"
   po_setting_status_groups: "مجموعات الحالات (أرقام الحالات مفصولة بفاصلة)"
   po_setting_hint: "أي حالة جديدة لا توضع في أي مجموعة تُحسب ضمن «غير محال» بدون مرحلة، وتظهر ملاحظة تحت الجدول."
-  po_setting_hide_members: "إخفاء صندوق الأعضاء في المشاريع التي تستخدم الشكل الجديد"
   po_other_trackers: "أنواع بنود العمل الأخرى"
   po_open: "مفتوحة"
   po_closed: "مغلقة"

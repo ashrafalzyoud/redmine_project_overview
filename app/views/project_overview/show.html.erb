@@ -1,0 +1,13 @@
+<% html_title l(:po_dashboard) %>
+<% content_for :header_tags do %>
+  <%= stylesheet_link_tag 'project_overview', plugin: 'redmine_project_overview' %>
+<% end %>
+<h2><%= l(:po_dashboard) %></h2>
+<div class="po-layout">
+  <section class="po-main">
+    <%= render partial: 'project_overview/procurement', locals: {project: @project, po_sub: @sub} %>
+  </section>
+  <aside class="po-aside">
+    <%= render partial: 'project_overview/side', locals: {project: @project, po_sub: @sub} %>
+  </aside>
+</div>

@@ -1,6 +1,5 @@
 <% if RedmineProjectOverview.layout_for(project) && User.current.allowed_to?(:view_issues, project) %>
   <%
-    po_sub = RedmineProjectOverview.sub_project(project, params[:ovsub])
     stats = (@po_stats ||= RedmineProjectOverview::ProcurementStats.new(project, po_sub))
     t = stats.totals
     active = t[:active].to_i
@@ -27,7 +26,7 @@
       <ul class="po-alerts">
         <li class="<%= pending_count.zero? ? 'po-ok' : 'po-warn' %>">
           <span><%= l(:poi_pending) %></span>
-          <b><%= pending_count.zero? ? '–' : link_to(pending_count, project_path(project, ovsub: po_sub&.id, ovtab: 'follow', anchor: 'poi-pending')) %></b>
+          <b><%= pending_count.zero? ? '–' : link_to(pending_count, detailed_overview_path(project, ovsub: po_sub&.id, ovtab: 'follow', anchor: 'poi-pending')) %></b>
         </li>
         <% alerts.items.each do |it| %>
           <% label = l("po_alert_#{it.key}", days: (it.key == :decision_stale ? RedmineProjectOverview.settings['alert_decision_days'] : RedmineProjectOverview.settings['alert_stale_days'])) %>

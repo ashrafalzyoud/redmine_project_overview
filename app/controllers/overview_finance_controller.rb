@@ -4,8 +4,7 @@ class OverviewFinanceController < ApplicationController
 
   def update
     return head :forbidden if api_request?
-    return head :forbidden unless User.current.allowed_to?(:view_issues, @project) &&
-      RedmineProjectOverview.layout_for(@project) == :procurement
+    return head :forbidden unless RedmineProjectOverview.finance_access?(@project)
     sub = RedmineProjectOverview.sub_project(@project, params[:ovsub])
     return head :forbidden if params[:ovsub].present? && !sub
     scope = RedmineProjectOverview::ReportFields.finance_scope(sub || @project)

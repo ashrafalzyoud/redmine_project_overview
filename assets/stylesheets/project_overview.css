@@ -1,24 +1,3 @@
-/* Project overview: fields list and tables */
-#content .splitcontentleft > ul,
-.po-wrap {
-  font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Noto Kufi Arabic', Arial, sans-serif;
-}
-
-/* Project fields (الادارة المختصة، صنف الشراء، السنة ...) */
-#content .splitcontentleft > ul {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px;
-  list-style: none; margin: 0 0 16px; padding: 0;
-}
-#content .splitcontentleft > ul > li {
-  margin: 0; padding: 9px 14px; list-style: none;
-  background: #f6f8fa; border: 1px solid #e1e6ec; border-radius: 8px;
-  font-size: 14.5px; line-height: 1.7; font-weight: 500; color: #1b2733;
-}
-#content .splitcontentleft > ul > li b,
-#content .splitcontentleft > ul > li strong {
-  font-weight: 700; font-size: 14px; color: #4b5866; margin-inline-end: 4px;
-}
-
 .po-wrap { margin: 6px 0 14px; }
 
 .po-wrap .po-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
@@ -185,17 +164,17 @@
 .po-side ul.po-alerts li.po-warn-decision_stale { background: #fff8eb; border-color: #f6dcae; color: #7a4a05; }
 .po-side ul.po-alerts li.po-warn-decision_stale b a { background: #f59e0b; }
 
-/* Redmine's first column is on the right in RTL. Limit the secondary panel
-   by content width, leaving all additional space to the tender matrix. */
-#content .splitcontent.po-layout {
-  display: grid !important; grid-template-columns: minmax(0, 1fr) clamp(250px, 18%, 320px);
-  gap: 14px; align-items: start;
+
+#content .po-layout {
+  font-family:'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif;
+  display:grid; grid-template-columns:minmax(0,1fr) clamp(250px,18%,320px);
+  gap:16px; align-items:start;
 }
-#content .po-layout > .splitcontentleft,
-#content .po-layout > .splitcontentright {
-  min-width: 0; width: auto !important; max-width: none; margin: 0; float: none;
+.po-layout > .po-main, .po-layout > .po-aside { min-width:0; }
+.po-layout .po-side { margin-top:6px; }
+@media print {
+  .po-aside, .poi-actions { display:none; }
 }
-#content .po-layout > .splitcontentleft > .issues.box { min-width: 0; padding-inline: 10px; }
 .po-layout .po-side .po-donut-row { flex-wrap: wrap; justify-content: center; gap: 10px; }
 .po-layout .po-side .po-legend { flex: 1 1 148px; }
 .po-layout .po-side .po-donut { width: 88px; height: 88px; }
@@ -215,7 +194,7 @@
 .po-wrap table.po-matrix td.po-rate b { direction: ltr; }
 .po-wrap .po-scroll { max-width: 100%; }
 @media (max-width: 1320px), print {
-  #content .splitcontent.po-layout { grid-template-columns: minmax(0, 1fr); }
+  #content .po-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1050px) {
   .po-wrap table.po-matrix thead th { font-size: 12px; }

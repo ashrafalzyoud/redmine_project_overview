@@ -9,8 +9,7 @@ module RedmineProjectOverview
     'type_field_id'        => '561',
     # Values of that field that use the procurement layout (عطاءات مشتريات)
     'procurement_values'   => '872,754',
-    # Hide the members box (أعضاء) on projects that use a custom layout: 1 = hide
-    'hide_members_box'     => '0',
+    'dashboard_landing'    => '0',
     # Tender trackers shown as rows, in this order
     'tracker_ids'          => '121,122,123,232,233,124,234,235',
     # Status groups
@@ -55,7 +54,16 @@ module RedmineProjectOverview
     (counts[:referred].to_i * 100.0 / active).round(1)
   end
 
-  # Returns :procurement, or nil when the project keeps the core issues box.
+  def self.dashboard?(project, user = User.current)
+    project && project.module_enabled?('procurement_dashboard') &&
+      user.allowed_to?(:view_procurement_dashboard, project) &&
+      user.allowed_to?(:view_issues, project) && layout_for(project) == :procurement
+  end
+
+  def self.finance_access?(project, user = User.current)
+    dashboard?(project, user) && user.allowed_to?(:update_procurement_finance, project)
+  end
+
   def self.layout_for(project)
     return nil unless project
     # Computed once per project object (one request) to avoid repeated queries.
@@ -107,4 +115,4 @@ require_relative 'redmine_project_overview/insights'
 require_relative 'redmine_project_overview/pending_batches'
 require_relative 'redmine_project_overview/report_fields'
 require_relative 'redmine_project_overview/finance_refresh'
-require_relative 'redmine_project_overview/hooks'
+require_relative 'redmine_project_overview/project_links'

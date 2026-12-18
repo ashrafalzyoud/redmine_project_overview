@@ -7,7 +7,8 @@
   titles = IssueCustomField.where(id: model::FINANCE).pluck(:id, :name).to_h
   titles.merge!(466 => l(:poi_requests_total), 586 => l(:po_cancelled), active: l(:po_active),
                 529 => l(:po_referred), 588 => l(:po_not_referred), rate: l(:poi_award_share))
-  editable = records.to_h { |item| [item.id, model.editable_ids(item)] }
+  can_update = RedmineProjectOverview.finance_access?(project)
+  editable = records.to_h { |item| [item.id, can_update ? model.editable_ids(item) : []] }
   display = lambda do |amount, id|
     next '—' unless amount
     percent = [461, :rate].include?(id)
@@ -21,7 +22,7 @@
     <p class="nodata"><%= l(:label_no_data) %> · #199</p>
   <% else %>
     <p class="poi-info"><%= l(:poi_jod) %> <%= l(:poi_ratio_note) %></p>
-    <% refreshable = records.select { |item| item.attributes_editable? } %>
+    <% refreshable = records.select { |item| can_update && item.attributes_editable? } %>
     <% if refreshable.any? %>
       <div class="poi-actions">
         <button type="button" data-refresh><%= l(:poi_update_money) %> (<%= refreshable.size %>)</button>
