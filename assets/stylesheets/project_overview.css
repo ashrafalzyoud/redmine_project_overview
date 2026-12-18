@@ -170,3 +170,4 @@
 .po-side .po-legend li i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 .po-side .po-legend li span { flex: 1; }
 .po-side .po-legend li b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.po-side .po-legend li em { font-style: normal; font-size: 12px; color: #5a6776; min-width: 44px; text-align: end; font-variant-numeric: tabular-nums; }

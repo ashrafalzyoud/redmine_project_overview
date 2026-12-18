@@ -11,13 +11,26 @@
     a = pct.call(t[:supply], ref)
     b = (a + pct.call(t[:partial], ref)).round(1)
     donut = ref.zero? ? '#e1e6ec 0 100%' : "#1f6feb 0 #{a}%, #f59e0b #{a}% #{b}%, #2e9e5b #{b}% 100%"
+    total = t[:total].to_i
+    p_ref = pct.call(t[:referred], total)
+    p_not = pct.call(t[:not_referred], total)
+    p_can = pct.call(t[:cancelled], total)
+    g1 = p_ref
+    g2 = (p_ref + p_not).round(1)
+    donut_all = total.zero? ? '#e1e6ec 0 100%' : "#2e9e5b 0 #{g1}%, #f59e0b #{g1}% #{g2}%, #d92d20 #{g2}% 100%"
     stages = %i[prep offer tech decision paused]
   %>
   <% if active > 0 %>
     <div class="box po-side">
       <h3><%= l(:po_side_title) %></h3>
-      <div class="po-hbar"><div class="po-hbar-head"><span><%= l(:po_referred) %></span><b><%= t[:referred] %> · <%= number_with_precision(referred_pct, precision: 1) %>%</b></div><div class="po-bar po-bar-green"><span style="width: <%= referred_pct %>%"></span></div></div>
-      <div class="po-hbar"><div class="po-hbar-head"><span><%= l(:po_not_referred) %></span><b><%= t[:not_referred] %> · <%= number_with_precision(not_pct, precision: 1) %>%</b></div><div class="po-bar po-bar-amber"><span style="width: <%= not_pct %>%"></span></div></div>
+      <div class="po-donut-row">
+        <div class="po-donut" style="background: conic-gradient(<%= donut_all %>)"><div class="po-donut-hole"><b><%= total %></b><small><%= l(:po_total) %></small></div></div>
+        <ul class="po-legend">
+          <li><i style="background:#2e9e5b"></i><span><%= l(:po_referred) %></span><b><%= t[:referred] %></b><em><%= number_with_precision(p_ref, precision: 1) %>%</em></li>
+          <li><i style="background:#f59e0b"></i><span><%= l(:po_not_referred) %></span><b><%= t[:not_referred] %></b><em><%= number_with_precision(p_not, precision: 1) %>%</em></li>
+          <li><i style="background:#d92d20"></i><span><%= l(:po_cancelled) %></span><b><%= t[:cancelled] %></b><em><%= number_with_precision(p_can, precision: 1) %>%</em></li>
+        </ul>
+      </div>
 
       <h3 class="po-side-sub"><%= l(:po_side_supply_title) %></h3>
       <div class="po-donut-row">
