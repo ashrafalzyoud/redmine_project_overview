@@ -3,7 +3,14 @@ module RedmineProjectOverview
     RULE = 'حساب موقف مالي عطاءات'.freeze
     class Unavailable < StandardError; end
     class InvalidCode < StandardError; end
-    class Mismatch < StandardError; end
+    class Mismatch < StandardError
+      attr_reader :fields
+
+      def initialize(fields)
+        @fields = fields
+        super("Financial verification failed for fields #{fields.join(', ')}")
+      end
+    end
 
     # Refresh consumes only IDs. Manual edits must match the version the user saw.
     def self.apply(scope, rows, user, refresh:)
@@ -46,6 +53,10 @@ module RedmineProjectOverview
       raise InvalidCode unless code.match?(/\A\d+\z/) && sources.include?(code.to_i)
 
       item.init_journal(user)
+      # Correct legacy 0/0 before Redmine validates the float field.
+      if nan_rate?(item.custom_field_value(461)) && zero?(item.custom_field_value(458))
+        item.custom_field_values = {461 => '0'}
+      end
       # When the project has rule 029 enabled, save! already invokes the calculator.
       # Otherwise this explicit user action invokes the same calculator once.
       unless automatic?(item)
@@ -53,8 +64,7 @@ module RedmineProjectOverview
       end
       item.updated_on = Time.now.utc
       item.save!
-      expected = snapshot(item)
-      raise Mismatch if expected[466].nil? || expected != snapshot(item.class.find(item.id))
+      verify!(item)
     end
 
     def self.automatic?(item)
@@ -66,10 +76,49 @@ module RedmineProjectOverview
         RedmineMyRules::ProjectRuleSettings.enabled?(item.project_id, rule.fetch('key'))
     end
 
-    def self.snapshot(item)
-      (ReportFields::AMOUNTS + ReportFields::SUPPORT + [461]).to_h do |id|
-        [id, BigDecimal(item.custom_field_value(id).to_s, exception: false)]
+    def self.nan_rate?(value)
+      value.to_s.strip.casecmp?('NaN')
+    end
+
+    def self.zero?(value)
+      BigDecimal(value.to_s.strip, exception: false)&.zero?
+    end
+
+    def self.stored_fields(item, ids)
+      CustomValue.uncached do
+        CustomValue.where(customized_type: 'Issue', customized_id: item.id, custom_field_id: ids)
+                   .pluck(:custom_field_id, :value).group_by(&:first)
       end
+    end
+
+    def self.verify!(item)
+      ids = ReportFields::AMOUNTS + ReportFields::SUPPORT + [461]
+      stored = stored_fields(item, ids)
+      rate = item.custom_field_value(461)
+      zero_award = zero?(item.custom_field_value(458)) && stored[458]&.size == 1 && zero?(stored[458].first.last)
+      # Another workflow may write NaN after the issue has already been saved.
+      # Repair only a single invalid rate with a confirmed zero denominator.
+      if zero_award && (zero?(rate) || nan_rate?(rate)) && stored[461]&.size == 1 && nan_rate?(stored[461].first.last)
+        field = CustomValue.where(customized_type: 'Issue', customized_id: item.id, custom_field_id: 461).lock.first!
+        field.update!(value: '0') if nan_rate?(field.value)
+        stored = stored_fields(item, ids)
+      end
+      mismatches = ids.select do |id|
+        rows = stored.fetch(id, [])
+        expected = item.custom_field_value(id)
+        expected = '0' if id == 461 && zero_award && nan_rate?(expected)
+        actual = rows.first&.last
+        rows.size > 1 || !equivalent?(id, expected, actual)
+      end
+      raise Mismatch.new(mismatches) if mismatches.any?
+    end
+
+    def self.equivalent?(id, expected, actual)
+      left, right = [expected, actual].map { |value| value.to_s.strip }
+      return id != 466 if left.empty? && right.empty?
+      a, b = [left, right].map { |value| BigDecimal(value, exception: false) }
+      return false unless a&.finite? && b&.finite?
+      a == b
     end
   end
 end

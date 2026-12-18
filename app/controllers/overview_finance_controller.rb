@@ -23,8 +23,13 @@ class OverviewFinanceController < ApplicationController
     render json: {error: l(:poi_rules_absent)}, status: 422
   rescue RedmineProjectOverview::FinanceRefresh::InvalidCode
     render json: {error: "##{@row_id} · #{l(:poi_unknown_code)}"}, status: 422
-  rescue RedmineProjectOverview::FinanceRefresh::Mismatch, ActiveRecord::RecordNotSaved
-    render json: {error: "##{@row_id} · #{l(:poi_not_saved)}"}, status: 422
+  rescue RedmineProjectOverview::FinanceRefresh::Mismatch => e
+    Rails.logger.warn("[project_overview] issue=#{@row_id} verification_failed fields=#{e.fields.join(',')}")
+    render json: {error: "##{@row_id} · #{l(:poi_mismatch, fields: e.fields.join(', '))}"}, status: 422
+  rescue ActiveRecord::RecordNotSaved => e
+    details = e.record&.errors&.full_messages.to_a.join(' / ')
+    Rails.logger.warn("[project_overview] issue=#{@row_id} save_rejected model=#{e.record.class.name}")
+    render json: {error: ["##{@row_id}", l(:poi_not_saved), details.presence].compact.join(' · ')}, status: 422
   rescue ActiveRecord::StaleObjectError
     message = refresh ? :poi_refresh_conflict : :poi_conflict
     render json: {error: "##{@row_id} · #{l(message)}"}, status: 409
