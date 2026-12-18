@@ -25,9 +25,13 @@
       <% alerts = RedmineProjectOverview::AlertStats.new(project, po_sub) %>
       <h3><%= l(:po_alerts_title) %></h3>
       <ul class="po-alerts">
-        <li>
-          <span><%= l(:poi_all_batches) %></span>
-          <b><%= link_to batch_total, detailed_overview_path(project, ovsub: po_sub&.id, ovtab: 'follow', anchor: 'poi-all-batches') %></b>
+        <% late_companies = begin
+             ins = (@po_insights ||= {})['follow'] ||= RedmineProjectOverview::Insights.new(po_sub || project, 'follow')
+             ins.rows.sum { |r| Array(r[:companies]).count { |c| c[:bucket] == :late } }
+           end %>
+        <li class="<%= late_companies.zero? ? 'po-ok' : 'po-warn' %>">
+          <span><%= l(:poi_overdue_companies) %></span>
+          <b><%= late_companies.zero? ? '–' : link_to(late_companies, detailed_overview_path(project, ovsub: po_sub&.id, ovtab: 'follow', anchor: 'poi-late-delivery')) %></b>
         </li>
         <li class="<%= pending_count.zero? ? 'po-ok' : 'po-warn' %>">
           <span><%= l(:poi_pending) %></span>

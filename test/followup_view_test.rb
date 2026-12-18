@@ -43,7 +43,7 @@ class FollowupViewTest < Minitest::Test
           html = render(partial: 'insights', locals: {scope: nil, tab: 'follow'})
           assert_equal 4, html.scan('<section class="po-frame').size
           tables = html.scan(/<table class="list po-compact">.*?<\/table>/m)
-          assert_equal [7,6,6,6], tables.map { |t| t.scan('<th ').size }
+          assert_equal [10,8,8,8], tables.map { |t| t.scan('<th ').size }
           assert_includes tables.first, '0.000'
           assert_equal 1, tables.first.scan('Batch subject').size
           refute_includes tables.first, 'Parent'

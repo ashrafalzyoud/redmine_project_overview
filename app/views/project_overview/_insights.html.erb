@@ -1,12 +1,13 @@
 <%
-  report = RedmineProjectOverview::Insights.new(scope, tab)
+  report = (@po_insights ||= {})[tab] ||= RedmineProjectOverview::Insights.new(scope, tab)
   rows = report.rows
   labels = ->(key) { l("poi_#{key}") }
   records = rows.flat_map { |r| [r[:issue]] + Array(r[:companies]).flat_map { |c| [c[:issue], *c[:batches]] } }
-  fields = RedmineProjectOverview::ReportFields.new(self, records)
+  fields = RedmineProjectOverview::ReportFields.new(self, records,
+    RedmineProjectOverview::ReportFields::DECISION + [RedmineProjectOverview::ReportFields::COMPANY, 28, 398])
   companies = rows.flat_map { |r| Array(r[:companies]).map { |c| [r,c] } }
   group = ->(name, items) { render partial: 'project_overview/items', locals: {name: name, items: items, fields: fields} }
-  company_group = ->(title, list) { render partial: 'project_overview/companies', locals: {fields: fields, title: title, companies: list} }
+  company_group = ->(title, list, anchor = nil) { render partial: 'project_overview/companies', locals: {fields: fields, title: title, companies: list, anchor: anchor} }
   reasons = %i[decision opening sale]
 %>
 <div class="poi po-followup">
@@ -15,7 +16,7 @@
     <h3><%= l(:poi_company_frame) %></h3>
     <% unless report.delivery_enabled? %><p class="poi-info"><%= labels.call(:disabled) %></p><% end %>
     <%= company_group.call(labels.call(:companies), companies) %>
-    <%= company_group.call(l(:poi_overdue_delivery), companies.select { |_,c| c[:bucket] == :late }) %>
+    <%= company_group.call(l(:poi_overdue_delivery), companies.select { |_,c| c[:bucket] == :late }, 'poi-late-delivery') %>
     <%= company_group.call(l(:poi_upcoming_delivery, days: report.windows[:delivery]), companies.select { |_,c| c[:bucket] == :soon }) %>
   </section>
   <section class="po-frame po-tender-frame">

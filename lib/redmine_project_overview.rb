@@ -31,7 +31,8 @@ module RedmineProjectOverview
     'alert_end_field'      => '43',
     'alert_decision_days'  => '90',
     'alert_stale_days'     => '30',
-    'pending_batch_statuses' => '43,31'
+    'pending_batch_statuses' => '43,31',
+    'unit_field'           => '733'
   }.freeze
 
   def self.settings

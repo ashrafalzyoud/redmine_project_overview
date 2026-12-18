@@ -1,5 +1,7 @@
 module RedmineProjectOverview
   class PendingBatches
+    REQUIRED_STATUSES = [43, 31].freeze
+
     def initialize(project)
       settings = RedmineProjectOverview.settings
       @company = settings.fetch('company_tracker', '126').to_i
@@ -13,7 +15,8 @@ module RedmineProjectOverview
                             .or(candidates.where(parent_id: tenders))
                             .or(candidates.where(parent_id: settlements))
       @all = Issue.visible.where(parent_id: companies.select(:id), tracker_id: settings.fetch('batch_tracker', '128').to_i)
-      @statuses = RedmineProjectOverview.ids('pending_batch_statuses')
+      # 43 (sent to Procurement) and 31 (Procurement review) are always awaiting our action.
+      @statuses = (RedmineProjectOverview.ids('pending_batch_statuses') | REQUIRED_STATUSES)
       @scope = @all.where(status_id: @statuses)
     end
 

@@ -1,7 +1,7 @@
-<details class="poi-items">
+<details class="poi-items"<% if anchor %> id="<%= anchor %>"<% end %>>
   <summary><%= title %> <b><%= companies.size %></b></summary>
   <table class="list po-compact"><thead><tr>
-    <% %i[company_id subject company_name cf_7 cf_9 cf_8].each do |key| %>
+    <% %i[company_id subject company_name cf_7 cf_9 cf_8 cf_28 cf_398].each do |key| %>
       <th scope="col"><%= l("poi_#{key}") %></th>
     <% end %>
   </tr></thead><tbody>
@@ -13,6 +13,9 @@
         <td><%= fields.value(372, company, *c[:batches]) %></td>
         <% RedmineProjectOverview::ReportFields::DECISION.each do |id| %>
           <td><%= fields.value(id, r[:issue], company) %></td>
+        <% end %>
+        <% [28, 398].each do |id| %>
+          <td dir="ltr"><%= fields.value(id, company) %></td>
         <% end %>
       </tr>
     <% end %>

@@ -256,11 +256,11 @@
 }
 .po-frame .po-counts,.po-frame .poi-info {grid-column:1/-1}
 .po-counts {display:flex; flex-wrap:wrap; gap:8px; margin-bottom:3px}
-.po-counts span,.po-frame h3 b,.po-frame summary b {
+.po-counts span,.po-counts a,.po-frame h3 b,.po-frame summary b {
   padding:3px 11px; border-radius:8px; color:var(--accent); background:var(--tint);
   font-variant-numeric:tabular-nums;
 }
-.po-counts span b {margin-inline-start:8px}
+.po-counts span b,.po-counts a b {margin-inline-start:8px}
 .po-frame .poi-items {min-width:0; margin:0; padding:0; border-color:#dce5ef}
 .po-frame .poi-items[open] {grid-column:1/-1}
 .po-frame .poi-items summary {padding:9px 12px; line-height:24px; color:#253d58}
@@ -275,3 +275,6 @@
 .po-payments table.po-compact td:last-child {white-space:nowrap; color:#16584e; font-weight:600}
 .po-frame table.list tbody tr:hover td {background:#f2f7ff}
 @media print { .po-frame {display:block} .po-frame .poi-items {margin:5px 0} }
+
+.po-unit-title { margin: 22px 0 8px; font-size: 15px; color: #1f2d3d; }
+.po-counts a { text-decoration: none; cursor: pointer; }

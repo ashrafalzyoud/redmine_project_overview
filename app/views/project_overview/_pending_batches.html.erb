@@ -1,21 +1,22 @@
 <%
+  BATCH_DATES = [396, 54, 58].freeze unless defined?(BATCH_DATES)
   report = RedmineProjectOverview::PendingBatches.new(scope)
   batches = report.rows(all: true)
   model = RedmineProjectOverview::ReportFields
-  fields = model.new(self, batches.flatten, model::DECISION + [372, 239])
+  fields = model.new(self, batches.flatten, model::DECISION + [372, 239] + BATCH_DATES)
   pending = batches.count { |batch, *_| report.pending?(batch) }
 %>
 <section class="po-frame po-payments" id="poi-all-batches">
   <h3><%= l(:poi_batch_frame) %></h3>
   <div class="po-counts">
-    <span><%= l(:poi_all_batches) %> <b><%= batches.size %></b></span>
-    <span id="poi-pending"><%= l(:poi_pending) %> <b><%= pending %></b></span>
+    <a href="#poi-all-batches" data-po-open="all"><%= l(:poi_all_batches) %> <b><%= batches.size %></b></a>
+    <a href="#poi-pending" id="poi-pending" data-po-open="pending"><%= l(:poi_pending) %> <b><%= pending %></b></a>
   </div>
   <% batches.group_by { |batch, _, _| batch.status }.sort_by { |status,list| [report.pending?(list.first.first) ? 0 : 1, -list.size, status.id] }.each do |status, list| %>
-    <details class="poi-items">
-      <summary><%= status.name %> <bdi>(#<%= status.id %>)</bdi> <b><%= list.size %></b></summary>
+    <details class="poi-items" data-batch="1"<% if report.pending?(list.first.first) %> data-pending="1"<% end %>>
+      <summary><%= status.name %> <b><%= list.size %></b></summary>
       <table class="list po-compact"><thead><tr>
-        <% %i[batch_id subject company_name cf_7 cf_9 cf_8 submitted_amount].each do |key| %>
+        <% %i[batch_id subject company_name cf_7 cf_9 cf_8 submitted_amount cf_396 cf_54 cf_58].each do |key| %>
           <th scope="col"><%= l("poi_#{key}") %></th>
         <% end %>
       </tr></thead><tbody>
@@ -29,6 +30,9 @@
             <% end %>
             <% amount = fields.amount(batch, 239) %>
             <td dir="ltr"><%= amount ? number_with_precision(amount, precision: 3, delimiter: ',') : '—' %></td>
+            <% BATCH_DATES.each do |id| %>
+              <td dir="ltr"><%= fields.value(id, batch) %></td>
+            <% end %>
           </tr>
         <% end %>
       </tbody></table>

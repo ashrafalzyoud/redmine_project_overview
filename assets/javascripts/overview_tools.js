@@ -27,3 +27,24 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 })();
+
+(() => {
+  // Open collapsed sections when their link or anchor is used.
+  const openBatches = kind => {
+    document.querySelectorAll('details[data-batch]').forEach(d => {
+      d.open = kind === 'all' || d.hasAttribute('data-pending');
+    });
+  };
+  const show = id => {
+    if (id === 'poi-all-batches') openBatches('all');
+    else if (id === 'poi-pending') openBatches('pending');
+    else {
+      const target = id && document.getElementById(id);
+      if (target && target.tagName === 'DETAILS') target.open = true;
+    }
+  };
+  const fromHash = () => show(decodeURIComponent(location.hash.slice(1)));
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+  document.querySelectorAll('[data-po-open]').forEach(a => a.addEventListener('click', () => show(a.getAttribute('href').slice(1))));
+})();

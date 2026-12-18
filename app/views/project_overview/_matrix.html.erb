@@ -1,0 +1,52 @@
+<%# locals: stats, po_link, head, unit (true for requesting-unit rows) %>
+<% stats_rate = RedmineProjectOverview.rate(stats.totals) %>
+<div class="po-scroll">
+  <table class="list issue-report po-table po-matrix">
+    <colgroup><col class="po-type-col"><col span="13"><col class="po-percent-col"></colgroup>
+    <thead>
+      <tr>
+        <th rowspan="3" class="po-name"><%= head %></th>
+        <th rowspan="3"><%= l(:po_total) %></th>
+        <th rowspan="3" class="po-cancelled"><%= l(:po_cancelled) %></th>
+        <th colspan="11" class="po-g1"><%= l(:po_active) %></th>
+        <th rowspan="3" class="po-rate-h"><%= l(:po_rate) %></th>
+      </tr>
+      <tr>
+        <th rowspan="2" class="po-g1"><%= l(:po_sum) %></th>
+        <th colspan="6" class="po-g3"><%= l(:po_not_referred) %></th>
+        <th colspan="4" class="po-g2"><%= l(:po_referred) %></th>
+      </tr>
+      <tr>
+        <th class="po-g3"><%= l(:po_sum) %></th>
+        <th class="po-sub"><%= l(:po_stage_prep) %></th>
+        <th class="po-sub"><%= l(:po_stage_offer) %></th>
+        <th class="po-sub"><%= l(:po_stage_tech) %></th>
+        <th class="po-sub"><%= l(:po_stage_decision) %></th>
+        <th class="po-sub"><%= l(:po_stage_paused) %></th>
+        <th class="po-g2"><%= l(:po_sum) %></th>
+        <th class="po-sub"><%= l(:po_supply) %></th>
+        <th class="po-sub"><%= l(:po_partial) %></th>
+        <th class="po-sub"><%= l(:po_full) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% cols = %i[total cancelled active not_referred prep offer tech decision paused referred supply partial full] %>
+      <% stats.rows.each do |row| %>
+        <tr class="<%= cycle('odd', 'even') %>">
+          <td class="po-name"><%= unit ? po_link.call(row.tracker.name, nil, :total, row.tracker.id) : po_link.call(row.tracker.name, row.tracker.id, :total) %></td>
+          <% cols.each do |k| %>
+            <td class="po-num po-c-<%= k %> <%= 'po-strong' if %i[total active not_referred referred].include?(k) %> <%= 'po-zero' if row.counts[k].to_i.zero? %>"><%= unit ? po_link.call(row.counts[k], nil, k, row.tracker.id) : po_link.call(row.counts[k], row.tracker.id, k) %></td>
+          <% end %>
+          <%= render partial: 'project_overview/rate_cell', locals: { rate: RedmineProjectOverview.rate(row.counts) } %>
+        </tr>
+      <% end %>
+      <tr class="po-totals">
+        <td class="po-name"><%= l(:po_grand_total) %></td>
+        <% cols.each do |k| %>
+          <td class="po-num po-c-<%= k %> <%= 'po-strong' if %i[total active not_referred referred].include?(k) %>"><%= po_link.call(stats.totals[k], nil, k) %></td>
+        <% end %>
+        <%= render partial: 'project_overview/rate_cell', locals: { rate: stats_rate } %>
+      </tr>
+    </tbody>
+  </table>
+</div>

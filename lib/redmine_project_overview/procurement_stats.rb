@@ -35,14 +35,18 @@ module RedmineProjectOverview
 
     private
 
-    def compute
+    # Overridden by UnitStats: returns [row keys, { row key => display subject }, { [key, status_id] => count }].
+    def load_counts
       tracker_ids = RedmineProjectOverview.ids('tracker_ids')
       project_ids = @scope_project.self_and_descendants.pluck(:id)
       raw = Issue.visible
                  .where(project_id: project_ids, tracker_id: tracker_ids)
                  .group(:tracker_id, :status_id).count
+      [tracker_ids, Tracker.where(id: tracker_ids).index_by(&:id), raw]
+    end
 
-      trackers = Tracker.where(id: tracker_ids).index_by(&:id)
+    def compute
+      tracker_ids, trackers, raw = load_counts
       @rows = []
       @totals = blank_counts
       @unclassified = 0
@@ -86,6 +90,29 @@ module RedmineProjectOverview
       h = { total: 0, cancelled: 0, active: 0, not_referred: 0, referred: 0, supply: 0, partial: 0, full: 0 }
       STAGES.each { |s| h[s.to_sym] = 0 }
       h
+    end
+  end
+end
+
+module RedmineProjectOverview
+  # Same counts, grouped by the requesting unit (project-level custom field on issues, default 733).
+  class UnitStats < ProcurementStats
+    Unit = Struct.new(:id, :name)
+
+    private
+
+    def load_counts
+      tracker_ids = RedmineProjectOverview.ids('tracker_ids')
+      project_ids = @scope_project.self_and_descendants.pluck(:id)
+      field = RedmineProjectOverview.settings['unit_field'].to_i
+      raw = Issue.visible.where(project_id: project_ids, tracker_id: tracker_ids)
+                 .joins("LEFT JOIN custom_values po_unit ON po_unit.customized_type = 'Issue' " \
+                        "AND po_unit.customized_id = issues.id AND po_unit.custom_field_id = #{field}")
+                 .group('po_unit.value', 'issues.status_id').count
+      raw = raw.each_with_object(Hash.new(0)) { |((v, st), n), h| h[[v.to_s.strip, st]] += n }
+      keys = raw.keys.map(&:first).uniq.sort_by { |v| [v.empty? ? 1 : 0, v] }
+      units = keys.to_h { |v| [v, Unit.new(v, v.empty? ? I18n.t(:po_unit_none) : v)] }
+      [keys, units, raw]
     end
   end
 end
