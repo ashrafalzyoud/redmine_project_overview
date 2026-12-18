@@ -1,0 +1,17 @@
+module RedmineProjectOverview
+  class Hooks < Redmine::Hook::ViewListener
+    # Hide the core issues box (before it paints) on projects that use a custom layout.
+    def view_layouts_base_html_head(context = {})
+      controller = context[:controller]
+      project = context[:project]
+      return '' unless controller && project
+      return '' unless controller.controller_name == 'projects' && controller.action_name == 'show'
+      return '' unless RedmineProjectOverview.layout_for(project)
+
+      stylesheet_link_tag('project_overview', plugin: 'redmine_project_overview') +
+        content_tag(:style, '#content .splitcontentleft > div.issues.box:not(.po-box){display:none}'.html_safe)
+    end
+
+    render_on :view_projects_show_left, partial: 'project_overview/show'
+  end
+end

@@ -1,0 +1,25 @@
+<% s = RedmineProjectOverview.settings %>
+<p>
+  <label><%= l(:po_setting_type_field) %></label>
+  <%= text_field_tag 'settings[type_field_id]', s['type_field_id'], size: 8 %>
+</p>
+<p>
+  <label><%= l(:po_setting_procurement_values) %></label>
+  <%= text_field_tag 'settings[procurement_values]', s['procurement_values'], size: 30 %>
+</p>
+<p>
+  <label><%= l(:po_setting_trackers) %></label>
+  <%= text_field_tag 'settings[tracker_ids]', s['tracker_ids'], size: 50 %>
+</p>
+<fieldset class="box tabular">
+  <legend><%= l(:po_setting_status_groups) %></legend>
+  <% { 'cancelled' => :po_cancelled, 'supply' => :po_supply, 'partial' => :po_partial, 'full' => :po_full,
+       'stage_prep' => :po_stage_prep, 'stage_offer' => :po_stage_offer, 'stage_tech' => :po_stage_tech,
+       'stage_decision' => :po_stage_decision, 'stage_paused' => :po_stage_paused }.each do |key, label| %>
+    <p>
+      <label><%= l(label) %></label>
+      <%= text_field_tag "settings[#{key}]", s[key], size: 60 %>
+    </p>
+  <% end %>
+  <em class="info"><%= l(:po_setting_hint) %></em>
+</fieldset>

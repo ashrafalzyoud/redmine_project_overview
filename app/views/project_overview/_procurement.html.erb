@@ -1,0 +1,106 @@
+<%
+  po_children = project.children.visible.sorted.to_a
+  po_sub = po_children.find { |c| c.id.to_s == params[:ovsub].to_s }
+  stats = RedmineProjectOverview::ProcurementStats.new(project, po_sub)
+
+  # Link to the issue list filtered by tracker and (optionally) status.
+  po_link = lambda do |text, tracker_id, key|
+    next text.to_s if text.to_i.zero?
+    f = []
+    op = {}
+    v = {}
+    if tracker_id
+      f << 'tracker_id'; op['tracker_id'] = '='; v['tracker_id'] = [tracker_id.to_s]
+    else
+      f << 'tracker_id'; op['tracker_id'] = '='; v['tracker_id'] = RedmineProjectOverview.ids('tracker_ids').map(&:to_s)
+    end
+    cancelled = stats.status_ids('cancelled')
+    case key
+    when :total
+      # no status filter
+    when :active
+      f << 'status_id'; op['status_id'] = '!'; v['status_id'] = cancelled.map(&:to_s)
+    when :not_referred
+      f << 'status_id'; op['status_id'] = '!'; v['status_id'] = (cancelled + stats.referred_ids).map(&:to_s)
+    when :referred
+      f << 'status_id'; op['status_id'] = '='; v['status_id'] = stats.referred_ids.map(&:to_s)
+    else
+      ids = stats.status_ids(key.to_s)
+      ids = stats.status_ids("stage_#{key}") if ids.empty?
+      f << 'status_id'; op['status_id'] = '='; v['status_id'] = ids.map(&:to_s)
+    end
+    if po_sub
+      f << 'subproject_id'; op['subproject_id'] = '='; v['subproject_id'] = [po_sub.id.to_s]
+    else
+      f << 'subproject_id'; op['subproject_id'] = '*'
+    end
+    link_to text, project_issues_path(project, set_filter: 1, f: f, op: op, v: v)
+  end
+%>
+
+<div class="issues box po-box">
+  <h3><%= l(:label_issue_tracking) %></h3>
+
+  <% if po_children.any? %>
+    <div class="po-chips">
+      <%= link_to l(:po_all), project_path(project), class: "po-chip #{'po-on' unless po_sub}" %>
+      <% po_children.each do |c| %>
+        <%= link_to c.name, project_path(project, ovsub: c.id), class: "po-chip #{'po-on' if po_sub == c}" %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if stats.rows.empty? %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% else %>
+    <div class="po-scroll">
+      <table class="list issue-report po-table">
+        <thead>
+          <tr>
+            <th rowspan="3" class="po-name"><%= l(:po_tender_type) %></th>
+            <th rowspan="3"><%= l(:po_total) %></th>
+            <th rowspan="3"><%= l(:po_cancelled) %></th>
+            <th colspan="11" class="po-g1"><%= l(:po_active) %></th>
+          </tr>
+          <tr>
+            <th rowspan="2" class="po-g1"><%= l(:po_sum) %></th>
+            <th colspan="6" class="po-g3"><%= l(:po_not_referred) %></th>
+            <th colspan="4" class="po-g2"><%= l(:po_referred) %></th>
+          </tr>
+          <tr>
+            <th class="po-g3"><%= l(:po_sum) %></th>
+            <th class="po-sub"><%= l(:po_stage_prep) %></th>
+            <th class="po-sub"><%= l(:po_stage_offer) %></th>
+            <th class="po-sub"><%= l(:po_stage_tech) %></th>
+            <th class="po-sub"><%= l(:po_stage_decision) %></th>
+            <th class="po-sub"><%= l(:po_stage_paused) %></th>
+            <th class="po-g2"><%= l(:po_sum) %></th>
+            <th class="po-sub"><%= l(:po_supply) %></th>
+            <th class="po-sub"><%= l(:po_partial) %></th>
+            <th class="po-sub"><%= l(:po_full) %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% cols = %i[total cancelled active not_referred prep offer tech decision paused referred supply partial full] %>
+          <% stats.rows.each do |row| %>
+            <tr class="<%= cycle('odd', 'even') %>">
+              <td class="po-name"><%= row.tracker.name %></td>
+              <% cols.each do |k| %>
+                <td class="po-num <%= 'po-strong' if %i[total active not_referred referred].include?(k) %>"><%= po_link.call(row.counts[k], row.tracker.id, k) %></td>
+              <% end %>
+            </tr>
+          <% end %>
+          <tr class="po-totals">
+            <td class="po-name"><%= l(:po_grand_total) %></td>
+            <% cols.each do |k| %>
+              <td class="po-num"><%= po_link.call(stats.totals[k], nil, k) %></td>
+            <% end %>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <% if stats.unclassified > 0 %>
+      <p class="po-note"><%= l(:po_unclassified_note, count: stats.unclassified) %></p>
+    <% end %>
+  <% end %>
+</div>

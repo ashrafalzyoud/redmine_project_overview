@@ -1,0 +1,3 @@
+<% if (po_layout = RedmineProjectOverview.layout_for(project)) && User.current.allowed_to?(:view_issues, project) %>
+  <%= render partial: "project_overview/#{po_layout}", locals: { project: project } %>
+<% end %>
