@@ -11,6 +11,11 @@
   <label><%= l(:po_setting_trackers) %></label>
   <%= text_field_tag 'settings[tracker_ids]', s['tracker_ids'], size: 50 %>
 </p>
+<p>
+  <label><%= l(:po_setting_hide_members) %></label>
+  <%= hidden_field_tag 'settings[hide_members_box]', '0', id: nil %>
+  <%= check_box_tag 'settings[hide_members_box]', '1', s['hide_members_box'].to_s == '1' %>
+</p>
 <fieldset class="box tabular">
   <legend><%= l(:po_setting_status_groups) %></legend>
   <% { 'cancelled' => :po_cancelled, 'supply' => :po_supply, 'partial' => :po_partial, 'full' => :po_full,

@@ -22,3 +22,4 @@ en:
   po_setting_trackers: "Tender tracker ids, in order"
   po_setting_status_groups: "Status groups (comma-separated status ids)"
   po_setting_hint: "A status not in any group counts as Not awarded without a stage, and a note appears under the table."
+  po_setting_hide_members: "Hide the members box on projects that use the new layout"

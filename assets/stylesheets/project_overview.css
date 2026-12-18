@@ -1,7 +1,8 @@
 .po-scroll { overflow-x: auto; }
-.po-table { font-size: 12px; min-width: 760px; }
+.po-table { font-size: 12px; min-width: 980px; table-layout: auto; }
 .po-table th, .po-table td { text-align: center; padding: 6px 4px; }
-.po-table .po-name { text-align: start; white-space: nowrap; }
+.po-table .po-name { text-align: start; white-space: normal; min-width: 170px; }
+.po-table th { white-space: normal; min-width: 58px; line-height: 1.3; }
 .po-table .po-strong { font-weight: 600; }
 .po-table .po-g1 { background: #e6f1fb; }
 .po-table .po-g2 { background: #eaf3de; }

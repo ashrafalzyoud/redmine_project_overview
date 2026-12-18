@@ -2,7 +2,7 @@
 
 Replaces the issues box on the project overview page (لمحة عامة) with a layout per project type.
 
-Version 0.1.0 implements the procurement layout (عطاءات مشتريات). Other project types keep the core box until their layout is added.
+Version 0.2.0 implements the procurement layout (عطاءات مشتريات). Other project types keep the core box until their layout is added.
 
 ## How it works
 
@@ -10,6 +10,8 @@ Version 0.1.0 implements the procurement layout (عطاءات مشتريات). O
 - A project whose value is listed under "procurement values" (default 872) gets the new table.
 - Columns: total, cancelled, active. Active splits into not awarded (preparation, offer and sale, technical study, decision, on hold) and awarded (supply in progress, partly paid, fully paid).
 - Chips above the table narrow the numbers to one sub-project. Every number links to the filtered issue list.
+- A project with an empty type field inherits the nearest parent's type, so the main project and its sub-projects open the same layout.
+- Optional setting: hide the members box (أعضاء) on these projects.
 - Nothing in Redmine core is changed. The core box is hidden by CSS only on matching projects.
 
 ## Install
@@ -25,7 +27,8 @@ Then open Administration > Plugins > Redmine Project Overview > Configure to adj
 | Setting | Default |
 |---|---|
 | Type field | 561 |
-| Procurement values | 872 |
+| Procurement values | 872,754 |
+| Hide members box | off |
 | Tender trackers | 121,122,123,232,233,124,234,235 |
 | Cancelled | 22,88 |
 | Supply in progress | 18,19 |
