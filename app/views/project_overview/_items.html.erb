@@ -1,0 +1,19 @@
+<details class="poi-items">
+  <summary><%= name %> <b><%= items.size %></b></summary>
+  <% items.each do |r| %>
+    <div>
+      <%= link_to "##{r[:issue].id} #{r[:issue].subject}", issue_path(r[:issue]) %>
+      <span><%= r[:stage] == 'unknown' ? l(:poi_unknown) : l("po_#{r[:stage]}") %></span>
+      <span><%= r[:data][:owner] %></span>
+      <span><%= "#{r[:days]} #{l(:poi_days)}" if r[:days] %>
+        <%= "#{l(:poi_age_short)} #{r[:age]}" if r[:age] %>
+        <% ((Array(r[:late]) + Array(r[:soon])) - [:delivery]).each do |k| %>
+          <%= l("poi_#{k}") %> <%= r[:data][k == :decision ? :start : k] %>
+        <% end %>
+        <% Array(r[:companies]).each do |c| %>
+          <%= link_to "##{c[:issue].id} · #{c[:due] || '—'}", issue_path(c[:issue]) %>
+        <% end %>
+      </span>
+    </div>
+  <% end %>
+</details>

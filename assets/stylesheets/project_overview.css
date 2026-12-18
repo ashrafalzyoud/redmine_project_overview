@@ -184,3 +184,28 @@
 .po-side ul.po-alerts li.po-warn-stale b a { background: #f59e0b; }
 .po-side ul.po-alerts li.po-warn-decision_stale { background: #fff8eb; border-color: #f6dcae; color: #7a4a05; }
 .po-side ul.po-alerts li.po-warn-decision_stale b a { background: #f59e0b; }
+
+.po-nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #d6e2ec;margin:12px 0 18px}
+.po-nav a{padding:10px 14px;color:#415471;font-weight:600;border-bottom:3px solid transparent}
+.po-nav a.current,.po-nav a:hover{background:#eef5ff;color:#164fa8;border-color:#2266cb;text-decoration:none}
+.poi{overflow:auto;color:#253b56;font-size:14px;line-height:1.65}
+.poi h3{margin:16px 0 8px!important}
+.poi-info{background:#eef6ff;padding:12px 16px;border-inline-start:4px solid #2465bb;border-radius:6px}
+.poi-bar{display:grid;grid-template-columns:minmax(100px,1fr) 3fr 42px 65px;gap:10px;align-items:center;padding:9px 0}
+.poi-bar progress{width:100%;accent-color:#286bcc}
+.poi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.poi-grid>div,.poi-items{border:1px solid #d8e3ef;border-radius:9px;background:#fff;padding:12px}
+.poi-grid b{display:block;color:#164fa8;font-size:20px;font-variant-numeric:tabular-nums;text-align:inherit;overflow-wrap:anywhere}
+.poi-grid small{color:#50647b}
+.poi-items{margin-bottom:6px}
+.poi-items summary{cursor:pointer;font-weight:600}
+.poi-items summary b{background:#e7f1ff;border-radius:12px;padding:2px 10px;margin-inline-start:7px}
+.poi-items>div{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;border-top:1px solid #e3ebf4;padding:9px;gap:10px;overflow-wrap:anywhere}
+.poi-items>div:hover{background:#f5f9ff}
+.poi button[data-sort]{border:none;background:transparent;font:inherit;color:inherit;cursor:pointer}
+.poi .poi-late{color:#ad2d25}.poi .poi-soon{color:#925900}.poi .poi-quality{color:#225bb1}
+@media(max-width:720px){.poi-items>div{grid-template-columns:1fr 1fr}.po-nav a{padding:6px}.poi-bar{gap:4px}}
+.poi-tools{display:flex;align-items:center;gap:5px;margin-inline-start:auto}
+.poi-tools button{background:#fff;color:#184887;border:1px solid #cbd8e9;padding:6px 10px;border-radius:6px;cursor:pointer}
+.poi-items{overflow:auto}
+@media print{.poi-tools{display:none}.po-scroll,.poi,.poi-items{overflow:visible!important}.po-nav a:not(.current){display:none}.poi-grid>div{break-inside:avoid}}

@@ -3,6 +3,8 @@
   po_sub = po_children.find { |c| c.id.to_s == params[:ovsub].to_s }
   stats = (@po_stats ||= RedmineProjectOverview::ProcurementStats.new(project, po_sub))
   po_total_rate = RedmineProjectOverview.rate(stats.totals)
+  tabs = %w[overview details branches stages money follow month]
+  tab = tabs.include?(params[:ovtab]) ? params[:ovtab] : 'overview'
 
   # Link to the issue list filtered by tracker and (optionally) status.
   po_link = lambda do |text, tracker_id, key|
@@ -53,15 +55,27 @@
 
   <% if po_children.any? %>
     <div class="po-chips">
-      <%= link_to l(:po_all), project_path(project), class: "po-chip #{'po-on' unless po_sub}" %>
+      <%= link_to l(:po_all), project_path(project, ovtab: tab), class: "po-chip #{'po-on' unless po_sub}" %>
       <% po_children.each do |c| %>
-        <%= link_to c.name, project_path(project, ovsub: c.id), class: "po-chip #{'po-on' if po_sub == c}" %>
+        <%= link_to c.name, project_path(project, ovsub: c.id, ovtab: tab), class: "po-chip #{'po-on' if po_sub == c}" %>
       <% end %>
     </div>
   <% end %>
 
-  <% if stats.rows.empty? %>
+  <nav class="po-nav">
+    <% tabs.each do |key| %>
+      <%= link_to l("poi_#{key}"), project_path(project, ovsub: po_sub&.id, ovtab: key, anchor: 'po-wrap'), class: ('current' if tab == key) %>
+    <% end %>
+    <span class="poi-tools">
+      <button type="button" data-po-save>Excel (CSV)</button>
+      <button type="button" data-po-print><%= l(:poi_print) %></button>
+    </span>
+  </nav>
+  <%= javascript_include_tag 'overview_tools', plugin: 'redmine_project_overview', defer: true %>
+  <% if stats.rows.empty? && tab != 'follow' %>
     <p class="nodata"><%= l(:label_no_data) %></p>
+  <% elsif tab != 'details' %>
+    <%= render partial: 'project_overview/insights', locals: {tab: tab, scope: po_sub || project, project: project, stats: stats} %>
   <% else %>
     <div class="po-scroll">
       <table class="list issue-report po-table">

@@ -1,0 +1,18 @@
+<details class="poi-items">
+  <summary><%= title %> <b><%= companies.size %></b></summary>
+  <table class="list"><thead><tr>
+    <% %i[companies tender owner delivery batch_date batches state].each do |key| %><th><%= l("poi_#{key}") %></th><% end %>
+  </tr></thead><tbody>
+    <% companies.sort_by { |_,c| c[:due].to_s }.each do |r,c| %>
+      <tr>
+        <td><%= link_to "##{c[:issue].id} #{c[:issue].subject}", issue_path(c[:issue]) %></td>
+        <td><%= link_to "##{r[:issue].id} #{r[:issue].subject}", issue_path(r[:issue]) %></td>
+        <td><%= r[:data][:owner] || '—' %></td>
+        <td><%= c[:due] || '—' %></td>
+        <td><%= c[:latest] ? link_to(c[:latest].last.to_s, issue_path(c[:latest].first)) : '—' %></td>
+        <td dir="ltr"><%= c[:configured] ? "#{c[:dated]} / #{c[:count]}" : '—' %></td>
+        <td class="poi-<%= c[:bucket] %>"><%= l("poi_#{c[:bucket]}") %></td>
+      </tr>
+    <% end %>
+  </tbody></table>
+</details>

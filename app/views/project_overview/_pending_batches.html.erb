@@ -1,0 +1,23 @@
+<% pending = RedmineProjectOverview::PendingBatches.new(scope).rows %>
+<h3 id="poi-pending"><%= l(:poi_pending) %> · <%= pending.size %></h3>
+<% pending.group_by { |batch, _, _| batch.status }.each do |status, list| %>
+  <details class="poi-items" open>
+    <summary><%= status.name %> (#<%= status.id %>) <b><%= list.size %></b></summary>
+    <table class="list">
+      <thead><tr>
+        <th><%= l(:poi_batch) %></th><th><%= l(:poi_companies) %></th>
+        <th><%= l(:poi_tender) %></th><th><%= l(:field_updated_on) %></th>
+      </tr></thead>
+      <tbody>
+        <% list.each do |batch, company, tender| %>
+          <tr>
+            <% [batch, company, tender].each do |item| %>
+              <td><%= item ? link_to("##{item.id} #{item.subject}", issue_path(item)) : '—' %></td>
+            <% end %>
+            <td><%= format_time(batch.updated_on) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </details>
+<% end %>

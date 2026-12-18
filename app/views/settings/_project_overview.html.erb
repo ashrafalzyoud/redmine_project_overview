@@ -5,6 +5,22 @@
   </div>
 <% end %>
 <% s = RedmineProjectOverview.settings %>
+<fieldset class="box tabular">
+  <legend><%= l(:poi_settings) %></legend>
+  <em><%= l(:poi_config) %></em>
+  <% {'company_tracker' => '126','batch_tracker' => '128','pending_batch_statuses' => '43,31','done_statuses' => ''}.each do |key, fallback| %>
+    <p><label><%= l("poi_#{key}") %></label>
+      <%= text_field_tag "settings[#{key}]", s.fetch(key, fallback), size: 24 %></p>
+  <% end %>
+  <% RedmineProjectOverview::Insights::FIELDS.each do |key, default| %>
+    <p><label><%= l("poi_#{key}") %></label>
+      <%= number_field_tag "settings[ins_#{key}]", s.fetch("ins_#{key}", default), min: 0 %></p>
+  <% end %>
+  <% RedmineProjectOverview::Insights::WINDOWS.each do |key, default| %>
+    <p><label><%= l("poi_#{key}") %> (<%= l(:poi_days) %>)</label>
+      <%= number_field_tag "settings[days_#{key}]", s.fetch("days_#{key}", default), min: 0 %></p>
+  <% end %>
+</fieldset>
 <p>
   <label><%= l(:po_setting_type_field) %></label>
   <%= text_field_tag 'settings[type_field_id]', s['type_field_id'], size: 8 %>
@@ -22,7 +38,8 @@
   <%= hidden_field_tag 'settings[hide_members_box]', '0', id: nil %>
   <%= check_box_tag 'settings[hide_members_box]', '1', s['hide_members_box'].to_s == '1' %>
 </p>
-<fieldset class="box tabular">
+<fieldset class="box tabular" id="po-status-groups" data-error="<%= l(:po_overlap_warning) %>">
+  <%= javascript_include_tag 'overview_settings', plugin: 'redmine_project_overview', defer: true %>
   <legend><%= l(:po_setting_status_groups) %></legend>
   <% { 'cancelled' => :po_cancelled, 'supply' => :po_supply, 'partial' => :po_partial, 'full' => :po_full,
        'stage_prep' => :po_stage_prep, 'stage_offer' => :po_stage_offer, 'stage_tech' => :po_stage_tech,

@@ -20,11 +20,16 @@
     donut_all = total.zero? ? '#e1e6ec 0 100%' : "#2e9e5b 0 #{g1}%, #f59e0b #{g1}% #{g2}%, #d92d20 #{g2}% 100%"
     stages = %i[prep offer tech decision paused]
   %>
-  <% if active > 0 %>
+  <% pending_count = RedmineProjectOverview::PendingBatches.new(po_sub || project).count %>
+  <% if active > 0 || pending_count.positive? %>
     <div class="box po-side">
       <% alerts = RedmineProjectOverview::AlertStats.new(project, po_sub) %>
       <h3><%= l(:po_alerts_title) %></h3>
       <ul class="po-alerts">
+        <li class="<%= pending_count.zero? ? 'po-ok' : 'po-warn' %>">
+          <span><%= l(:poi_pending) %></span>
+          <b><%= pending_count.zero? ? '–' : link_to(pending_count, project_path(project, ovsub: po_sub&.id, ovtab: 'follow', anchor: 'poi-pending')) %></b>
+        </li>
         <% alerts.items.each do |it| %>
           <% label = l("po_alert_#{it.key}", days: (it.key == :decision_stale ? RedmineProjectOverview.settings['alert_decision_days'] : RedmineProjectOverview.settings['alert_stale_days'])) %>
           <li class="<%= it.count.zero? ? 'po-ok' : "po-warn po-warn-#{it.key}" %>">

@@ -27,7 +27,8 @@ module RedmineProjectOverview
     'alert_start_field'    => '27',
     'alert_end_field'      => '43',
     'alert_decision_days'  => '90',
-    'alert_stale_days'     => '30'
+    'alert_stale_days'     => '30',
+    'pending_batch_statuses' => '43,31'
   }.freeze
 
   def self.settings
@@ -98,4 +99,6 @@ end
 require_relative 'redmine_project_overview/procurement_stats'
 require_relative 'redmine_project_overview/other_stats'
 require_relative 'redmine_project_overview/alert_stats'
+require_relative 'redmine_project_overview/insights'
+require_relative 'redmine_project_overview/pending_batches'
 require_relative 'redmine_project_overview/hooks'

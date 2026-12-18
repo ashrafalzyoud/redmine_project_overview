@@ -2,7 +2,7 @@
 
 Replaces the issues box on the project overview page (لمحة عامة) with a layout per project type.
 
-Version 0.5.1 implements the procurement layout (عطاءات مشتريات) with KPI cards, charts and follow-up alerts. Other project types keep the core box until their layout is added.
+Version 0.7.1 implements the procurement layout (عطاءات مشتريات) with KPI cards, charts and follow-up alerts. Other project types keep the core box until their layout is added.
 
 ## How it works
 
@@ -37,6 +37,24 @@ Then open Administration > Plugins > Redmine Project Overview > Configure to adj
 | Partly paid / fully paid | 20 / 21 |
 
 A status that is in no group counts as "not awarded" without a stage, and a note appears under the table.
+
+## Pending batches in 0.7.1
+
+The sidebar counts visible batch issues (tracker 128) in either status 43 or 31 within the selected project and its descendants. Follow-up groups these by status, oldest update first, and links to the nearest visible company and tender ancestors. Missing dates or parents do not suppress a pending batch. Configure the status IDs under plugin settings.
+
+## Analytics in 0.7.0
+
+The original matrix is under Tender details. Additional tabs are loaded on demand. The division table uses field 724 and the contact uses 741. A contact ID is shown when no visible contact name can be resolved. Set division to 0 to group by child project. The age clock starts at request date 27. Mean processing time ends at distribution 43. Time in stage uses visible status history, falling back to creation. Month-end figures reconstruct the previous state for currently visible issues only. They cannot reconstruct deleted issues, moved scopes or missing journals.
+
+Financial totals exclude cancelled tenders and separate currency 180. Fields are budget 68, award 294, recorded savings 295, submitted 239, paid 292, outstanding 293 and increase 732. Each metric displays its own coverage. Computed savings and payment progress use only matched awarded records. No conversion or substitution for missing amounts is performed.
+
+Follow-up uses company tracker 126 and deadline 398, at any depth under the nearest visible tender. Batch tracker 128 and date 51 provide the latest dated delivery through today, not evidence of completion. Closed company issues and additional configured completion status IDs are excluded from alerts. Open companies on fully paid tenders appear for review only. The alert windows include today and the next 3, 7 and 15 days for opening, sale and delivery. The company list counts visible company issues, while the headings count distinct tenders per category. Configure IDs under Administration > Plugins. A missing date or an unavailable field is not a zero amount.
+
+Export the selected report to UTF-8 CSV for Excel, or expand the desired sections and use Print / PDF. The CSV includes collapsed sections as well. No schema migrations are required. Deploy the plugin directory, refresh plugin assets as appropriate for your Redmine installation and restart the application.
+
+Run standalone tests with `ruby test/insights_test.rb`. To check totals with a real project and an authorized account, run this read-only diagnostic from the Redmine root with your own project and user IDs.
+
+    OV_PROJECT=at-2026-1 OV_USER=123 RAILS_ENV=production bundle exec rails runner plugins/redmine_project_overview/script/check_overview.rb
 
 ## Requirements
 
