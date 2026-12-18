@@ -1,7 +1,8 @@
 <%
   po_children = project.children.visible.sorted.to_a
   po_sub = po_children.find { |c| c.id.to_s == params[:ovsub].to_s }
-  stats = RedmineProjectOverview::ProcurementStats.new(project, po_sub)
+  stats = (@po_stats ||= RedmineProjectOverview::ProcurementStats.new(project, po_sub))
+  po_total_rate = RedmineProjectOverview.rate(stats.totals)
 
   # Link to the issue list filtered by tracker and (optionally) status.
   po_link = lambda do |text, tracker_id, key|
@@ -40,6 +41,16 @@
 
 <div class="po-wrap" id="po-wrap">
 
+  <% unless stats.rows.empty? %>
+    <div class="po-kpis">
+      <div class="po-kpi po-k-blue"><span class="po-kpi-label"><%= l(:po_kpi_total) %></span><span class="po-kpi-num"><%= po_link.call(stats.totals[:total], nil, :total) %></span></div>
+      <div class="po-kpi po-k-green"><span class="po-kpi-label"><%= l(:po_referred) %></span><span class="po-kpi-num"><%= po_link.call(stats.totals[:referred], nil, :referred) %></span></div>
+      <div class="po-kpi po-k-amber"><span class="po-kpi-label"><%= l(:po_not_referred) %></span><span class="po-kpi-num"><%= po_link.call(stats.totals[:not_referred], nil, :not_referred) %></span></div>
+      <div class="po-kpi po-k-red"><span class="po-kpi-label"><%= l(:po_cancelled) %></span><span class="po-kpi-num"><%= po_link.call(stats.totals[:cancelled], nil, :cancelled) %></span></div>
+      <div class="po-kpi po-k-purple"><span class="po-kpi-label"><%= l(:po_rate) %></span><span class="po-kpi-num"><%= number_with_precision(po_total_rate, precision: 1) %>%</span></div>
+    </div>
+  <% end %>
+
   <% if po_children.any? %>
     <div class="po-chips">
       <%= link_to l(:po_all), project_path(project), class: "po-chip #{'po-on' unless po_sub}" %>
@@ -60,6 +71,7 @@
             <th rowspan="3"><%= l(:po_total) %></th>
             <th rowspan="3" class="po-cancelled"><%= l(:po_cancelled) %></th>
             <th colspan="11" class="po-g1"><%= l(:po_active) %></th>
+            <th rowspan="3" class="po-rate-h"><%= l(:po_rate) %></th>
           </tr>
           <tr>
             <th rowspan="2" class="po-g1"><%= l(:po_sum) %></th>
@@ -87,6 +99,7 @@
               <% cols.each do |k| %>
                 <td class="po-num po-c-<%= k %> <%= 'po-strong' if %i[total active not_referred referred].include?(k) %> <%= 'po-zero' if row.counts[k].to_i.zero? %>"><%= po_link.call(row.counts[k], row.tracker.id, k) %></td>
               <% end %>
+              <%= render partial: 'project_overview/rate_cell', locals: { rate: RedmineProjectOverview.rate(row.counts) } %>
             </tr>
           <% end %>
           <tr class="po-totals">
@@ -94,6 +107,7 @@
             <% cols.each do |k| %>
               <td class="po-num po-c-<%= k %> <%= 'po-strong' if %i[total active not_referred referred].include?(k) %>"><%= po_link.call(stats.totals[k], nil, k) %></td>
             <% end %>
+            <%= render partial: 'project_overview/rate_cell', locals: { rate: po_total_rate } %>
           </tr>
         </tbody>
       </table>

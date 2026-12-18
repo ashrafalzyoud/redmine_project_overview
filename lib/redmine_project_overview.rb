@@ -29,6 +29,18 @@ module RedmineProjectOverview
     settings[key].to_s.split(/[,\s]+/).map(&:to_i).reject(&:zero?)
   end
 
+  def self.sub_project(project, param)
+    return nil if param.blank?
+    project.children.visible.to_a.find { |c| c.id.to_s == param.to_s }
+  end
+
+  # Share of awarded items among active ones, in percent.
+  def self.rate(counts)
+    active = counts[:active].to_i
+    return 0.0 if active.zero?
+    (counts[:referred].to_i * 100.0 / active).round(1)
+  end
+
   # Returns :procurement, or nil when the project keeps the core issues box.
   def self.layout_for(project)
     return nil unless project

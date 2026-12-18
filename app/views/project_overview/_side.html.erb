@@ -1,0 +1,39 @@
+<% if RedmineProjectOverview.layout_for(project) && User.current.allowed_to?(:view_issues, project) %>
+  <%
+    po_sub = RedmineProjectOverview.sub_project(project, params[:ovsub])
+    stats = (@po_stats ||= RedmineProjectOverview::ProcurementStats.new(project, po_sub))
+    t = stats.totals
+    active = t[:active].to_i
+    pct = ->(n, base) { base.to_i.zero? ? 0.0 : (n.to_i * 100.0 / base).round(1) }
+    referred_pct = pct.call(t[:referred], active)
+    not_pct = pct.call(t[:not_referred], active)
+    ref = t[:referred].to_i
+    a = pct.call(t[:supply], ref)
+    b = (a + pct.call(t[:partial], ref)).round(1)
+    donut = ref.zero? ? '#e1e6ec 0 100%' : "#1f6feb 0 #{a}%, #f59e0b #{a}% #{b}%, #2e9e5b #{b}% 100%"
+    stages = %i[prep offer tech decision paused]
+  %>
+  <% if active > 0 %>
+    <div class="box po-side">
+      <h3><%= l(:po_side_title) %></h3>
+      <div class="po-hbar"><div class="po-hbar-head"><span><%= l(:po_referred) %></span><b><%= t[:referred] %> · <%= number_with_precision(referred_pct, precision: 1) %>%</b></div><div class="po-bar po-bar-green"><span style="width: <%= referred_pct %>%"></span></div></div>
+      <div class="po-hbar"><div class="po-hbar-head"><span><%= l(:po_not_referred) %></span><b><%= t[:not_referred] %> · <%= number_with_precision(not_pct, precision: 1) %>%</b></div><div class="po-bar po-bar-amber"><span style="width: <%= not_pct %>%"></span></div></div>
+
+      <h3 class="po-side-sub"><%= l(:po_side_supply_title) %></h3>
+      <div class="po-donut-row">
+        <div class="po-donut" style="background: conic-gradient(<%= donut %>)"><div class="po-donut-hole"><b><%= ref %></b><small><%= l(:po_referred) %></small></div></div>
+        <ul class="po-legend">
+          <li><i style="background:#1f6feb"></i><span><%= l(:po_supply) %></span><b><%= t[:supply] %></b></li>
+          <li><i style="background:#f59e0b"></i><span><%= l(:po_partial) %></span><b><%= t[:partial] %></b></li>
+          <li><i style="background:#2e9e5b"></i><span><%= l(:po_full) %></span><b><%= t[:full] %></b></li>
+        </ul>
+      </div>
+
+      <h3 class="po-side-sub"><%= l(:po_side_stages) %></h3>
+      <% stages.each do |st| %>
+        <% n = t[st].to_i %>
+        <div class="po-hbar"><div class="po-hbar-head"><span><%= l("po_stage_#{st}") %></span><b><%= n %></b></div><div class="po-bar po-bar-amber"><span style="width: <%= pct.call(n, t[:not_referred]) %>%"></span></div></div>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

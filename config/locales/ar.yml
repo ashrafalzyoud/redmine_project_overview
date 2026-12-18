@@ -26,3 +26,8 @@ ar:
   po_other_trackers: "أنواع بنود العمل الأخرى"
   po_open: "مفتوحة"
   po_closed: "مغلقة"
+  po_kpi_total: "إجمالي العطاءات"
+  po_rate: "نسبة الإحالة"
+  po_side_title: "توزيع العطاءات العاملة"
+  po_side_supply_title: "مؤشرات التوريد والتسديد"
+  po_side_stages: "مراحل غير المحال"

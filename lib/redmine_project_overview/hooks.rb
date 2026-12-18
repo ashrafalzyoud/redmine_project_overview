@@ -15,5 +15,6 @@ module RedmineProjectOverview
     end
 
     render_on :view_projects_show_left, partial: 'project_overview/show'
+    render_on :view_projects_show_right, partial: 'project_overview/side'
   end
 end

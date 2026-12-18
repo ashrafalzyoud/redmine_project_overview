@@ -26,3 +26,8 @@ en:
   po_other_trackers: "Other trackers"
   po_open: "Open"
   po_closed: "Closed"
+  po_kpi_total: "All tenders"
+  po_rate: "Award rate"
+  po_side_title: "Active tenders distribution"
+  po_side_supply_title: "Supply and payment"
+  po_side_stages: "Not awarded stages"

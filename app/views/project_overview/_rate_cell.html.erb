@@ -1,0 +1,4 @@
+<td class="po-rate">
+  <div class="po-bar"><span style="width: <%= [[rate.to_f, 0].max, 100].min %>%"></span></div>
+  <b><%= number_with_precision(rate, precision: 1) %>%</b>
+</td>
