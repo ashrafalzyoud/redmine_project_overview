@@ -104,7 +104,7 @@
 /* Rows */
 .po-wrap table.po-table tbody tr:hover td { background: #f7faff; }
 .po-wrap table.po-table tbody tr:hover td.po-name { background: #f7faff; }
-.po-wrap table.po-table tbody tr.even td, .po-wrap table.po-table tbody tr.odd td { background: transparent; }
+.po-wrap table.po-table tbody tr td.po-name { background: #fff; }
 .po-wrap table.po-table tbody tr:hover td { background: #f7faff; }
 .po-wrap table.po-table tbody tr:last-child td { border-bottom: 0; }
 
@@ -185,6 +185,42 @@
 .po-side ul.po-alerts li.po-warn-decision_stale { background: #fff8eb; border-color: #f6dcae; color: #7a4a05; }
 .po-side ul.po-alerts li.po-warn-decision_stale b a { background: #f59e0b; }
 
+/* Redmine's first column is on the right in RTL. Limit the secondary panel
+   by content width, leaving all additional space to the tender matrix. */
+#content .splitcontent.po-layout {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) clamp(250px, 18%, 320px);
+  gap: 14px; align-items: start;
+}
+#content .po-layout > .splitcontentleft,
+#content .po-layout > .splitcontentright {
+  min-width: 0; width: auto !important; max-width: none; margin: 0; float: none;
+}
+#content .po-layout > .splitcontentleft > .issues.box { min-width: 0; padding-inline: 10px; }
+.po-layout .po-side .po-donut-row { flex-wrap: wrap; justify-content: center; gap: 10px; }
+.po-layout .po-side .po-legend { flex: 1 1 148px; }
+.po-layout .po-side .po-donut { width: 88px; height: 88px; }
+.po-layout .po-side .po-donut-hole { width: 60px; height: 60px; }
+.po-layout .po-side .po-legend li { gap: 5px; }
+.po-wrap table.po-matrix { table-layout: fixed; min-width: 940px; }
+.po-matrix .po-type-col { width: 18%; }
+.po-matrix .po-percent-col { width: 9%; }
+.po-wrap table.po-matrix thead th,
+.po-wrap table.po-matrix tbody td {
+  padding: 8px 3px; min-width: 0; overflow-wrap: anywhere; white-space: normal;
+}
+.po-wrap table.po-matrix thead th.po-rate-h,
+.po-wrap table.po-matrix thead th.po-name { min-width: 0; }
+.po-wrap table.po-matrix td.po-num a { min-width: 0; padding: 3px; }
+.po-wrap table.po-matrix .po-name { padding-inline: 8px; }
+.po-wrap table.po-matrix td.po-rate b { direction: ltr; }
+.po-wrap .po-scroll { max-width: 100%; }
+@media (max-width: 1320px), print {
+  #content .splitcontent.po-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1050px) {
+  .po-wrap table.po-matrix thead th { font-size: 12px; }
+  .po-wrap table.po-matrix td.po-num { font-size: 14px; }
+}
 .po-nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #d6e2ec;margin:12px 0 18px}
 .po-nav a{padding:10px 14px;color:#415471;font-weight:600;border-bottom:3px solid transparent}
 .po-nav a.current,.po-nav a:hover{background:#eef5ff;color:#164fa8;border-color:#2266cb;text-decoration:none}

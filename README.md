@@ -2,7 +2,7 @@
 
 Replaces the issues box on the project overview page (لمحة عامة) with a layout per project type.
 
-Version 0.7.1 implements the procurement layout (عطاءات مشتريات) with KPI cards, charts and follow-up alerts. Other project types keep the core box until their layout is added.
+Version 0.7.2 implements the procurement layout (عطاءات مشتريات) with KPI cards, charts and follow-up alerts. Other project types keep the core box until their layout is added.
 
 ## How it works
 
@@ -44,7 +44,7 @@ The sidebar counts visible batch issues (tracker 128) in either status 43 or 31 
 
 ## Analytics in 0.7.0
 
-The original matrix is under Tender details. Additional tabs are loaded on demand. The division table uses field 724 and the contact uses 741. A contact ID is shown when no visible contact name can be resolved. Set division to 0 to group by child project. The age clock starts at request date 27. Mean processing time ends at distribution 43. Time in stage uses visible status history, falling back to creation. Month-end figures reconstruct the previous state for currently visible issues only. They cannot reconstruct deleted issues, moved scopes or missing journals.
+The full tender matrix opens first on Overview. Tender details shows the unawarded-stage breakdown. Additional tabs are loaded on demand. The division table uses field 724 and the contact uses 741. A contact ID is shown when no visible contact name can be resolved. Set division to 0 to group by child project. The age clock starts at request date 27. Mean processing time ends at distribution 43. Time in stage uses visible status history, falling back to creation. Month-end figures reconstruct the previous state for currently visible issues only. They cannot reconstruct deleted issues, moved scopes or missing journals.
 
 Financial totals exclude cancelled tenders and separate currency 180. Fields are budget 68, award 294, recorded savings 295, submitted 239, paid 292, outstanding 293 and increase 732. Each metric displays its own coverage. Computed savings and payment progress use only matched awarded records. No conversion or substitution for missing amounts is performed.
 

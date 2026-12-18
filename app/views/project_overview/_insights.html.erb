@@ -1,6 +1,6 @@
 <%
   model = RedmineProjectOverview::Insights
-  report = model.new(scope, tab) unless tab == 'overview'
+  report = model.new(scope, tab) unless tab == 'details'
   rows = report&.rows || []
   pct = ->(n) { n.nil? ? '—' : "#{number_with_precision(n, precision: 1)}%" }
   labels = ->(key) { l("poi_#{key}") }
@@ -8,7 +8,7 @@
 %>
 <section class="poi">
 <% case tab
-   when 'overview' %>
+   when 'details' %>
   <% t = stats.totals; base = t[:not_referred]; stages = %i[prep offer tech decision paused].sort_by { |k| -t[k] } %>
   <h3><%= l(:po_side_stages) %></h3>
   <% if base.positive? && t[stages.first].positive? %>
@@ -20,7 +20,6 @@
       <b><%= t[key] %></b><span><%= pct.call(t[key]*100.0/base) if base.positive? %></span></div>
   <% end %>
   <% if stats.unclassified.positive? %><p><%= l(:po_unclassified_note, count: stats.unclassified) %></p><% end %>
-  <%= link_to labels.call(:details), project_path(project, ovtab: 'details', ovsub: params[:ovsub].to_s.to_i, anchor: 'po-wrap'), class: 'po-chip' %>
 <% when 'branches' %>
   <% grouped = rows.group_by { |r| r[:branch].presence || '—' }; cols = %i[total active referred not_referred rate late average] %>
   <table class="list"><thead><tr>
