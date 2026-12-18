@@ -47,7 +47,7 @@
       <div class="po-kpi po-k-green"><span class="po-kpi-label"><%= l(:po_referred) %></span><span class="po-kpi-num"><%= po_link.call(stats.totals[:referred], nil, :referred) %></span></div>
       <div class="po-kpi po-k-amber"><span class="po-kpi-label"><%= l(:po_not_referred) %></span><span class="po-kpi-num"><%= po_link.call(stats.totals[:not_referred], nil, :not_referred) %></span></div>
       <div class="po-kpi po-k-red"><span class="po-kpi-label"><%= l(:po_cancelled) %></span><span class="po-kpi-num"><%= po_link.call(stats.totals[:cancelled], nil, :cancelled) %></span></div>
-      <div class="po-kpi po-k-purple"><span class="po-kpi-label"><%= l(:po_rate) %></span><span class="po-kpi-num"><%= number_with_precision(po_total_rate, precision: 1) %>%</span></div>
+      <div class="po-kpi po-k-purple"><span class="po-kpi-label"><%= l(:po_rate) %></span><span class="po-kpi-num"><%= po_total_rate.nil? ? '–' : "#{number_with_precision(po_total_rate, precision: 1)}%" %></span></div>
     </div>
   <% end %>
 

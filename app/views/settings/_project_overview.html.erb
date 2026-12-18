@@ -1,3 +1,9 @@
+<% po_dups = RedmineProjectOverview.status_overlaps %>
+<% if po_dups.any? %>
+  <div class="flash warning"><%= l(:po_overlap_warning) %>:
+    <% po_dups.each do |id, keys| %> #<%= id %> (<%= keys.join(' + ') %>)<% end %>
+  </div>
+<% end %>
 <% s = RedmineProjectOverview.settings %>
 <p>
   <label><%= l(:po_setting_type_field) %></label>

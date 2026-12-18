@@ -2,7 +2,7 @@
 
 Replaces the issues box on the project overview page (لمحة عامة) with a layout per project type.
 
-Version 0.3.0 implements the procurement layout (عطاءات مشتريات). Other project types keep the core box until their layout is added.
+Version 0.5.1 implements the procurement layout (عطاءات مشتريات) with KPI cards, charts and follow-up alerts. Other project types keep the core box until their layout is added.
 
 ## How it works
 

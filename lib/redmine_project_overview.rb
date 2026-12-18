@@ -46,13 +46,30 @@ module RedmineProjectOverview
   # Share of awarded items among active ones, in percent.
   def self.rate(counts)
     active = counts[:active].to_i
-    return 0.0 if active.zero?
+    return nil if active.zero?
     (counts[:referred].to_i * 100.0 / active).round(1)
   end
 
   # Returns :procurement, or nil when the project keeps the core issues box.
   def self.layout_for(project)
     return nil unless project
+    # Computed once per project object (one request) to avoid repeated queries.
+    return project.instance_variable_get(:@po_layout)[0] if project.instance_variable_defined?(:@po_layout)
+    result = compute_layout(project)
+    project.instance_variable_set(:@po_layout, [result])
+    result
+  end
+
+  STATUS_GROUP_KEYS = %w[cancelled supply partial full stage_prep stage_offer stage_tech stage_decision stage_paused].freeze
+
+  # Status ids that were entered in more than one group: { status_id => [group keys] }
+  def self.status_overlaps
+    seen = Hash.new { |h, k| h[k] = [] }
+    STATUS_GROUP_KEYS.each { |k| ids(k).uniq.each { |i| seen[i] << k } }
+    seen.select { |_, v| v.size > 1 }
+  end
+
+  def self.compute_layout(project)
     field_id = settings['type_field_id'].to_i
     values = ids('procurement_values').map(&:to_s)
     return nil if field_id.zero? || values.empty?

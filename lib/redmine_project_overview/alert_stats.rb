@@ -55,7 +55,7 @@ module RedmineProjectOverview
       list << Item.new(
         key: :open_passed,
         count: with_date(open_field, '<', @today).where(status_id: open_status).count,
-        filters: filters('status_id' => ['=', open_status.map(&:to_s)], "cf_#{open_field}" => ['<=', [yesterday]])
+        filters: filters('status_id' => ['=', (open_status - @done).map(&:to_s)], "cf_#{open_field}" => ['<=', [yesterday]])
       )
 
       sale_status = RedmineProjectOverview.ids('alert_sale_status')
@@ -76,7 +76,7 @@ module RedmineProjectOverview
           "NOT EXISTS (SELECT 1 FROM custom_values cve WHERE cve.customized_type = 'Issue' " \
           "AND cve.customized_id = issues.id AND cve.custom_field_id = #{end_field} AND cve.value <> '')"
         ).count,
-        filters: filters("cf_#{start_field}" => ['<=', [cutoff]], "cf_#{end_field}" => ['!*', nil])
+        filters: filters('status_id' => ['!', @done.map(&:to_s)], "cf_#{start_field}" => ['<=', [cutoff]], "cf_#{end_field}" => ['!*', nil])
       )
 
       stale_days = s('alert_stale_days').to_i

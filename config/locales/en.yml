@@ -44,3 +44,4 @@ en:
   po_set_end_field: "Delay alert: end date field id"
   po_set_decision_days: "Delay alert: days"
   po_alert_decision_stale: "Request received, decision not distributed (over %{days} days)"
+  po_overlap_warning: "Warning: statuses listed in more than one group"
