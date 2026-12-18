@@ -85,14 +85,14 @@
             <tr class="<%= cycle('odd', 'even') %>">
               <td class="po-name"><%= po_link.call(row.tracker.name, row.tracker.id, :total) %></td>
               <% cols.each do |k| %>
-                <td class="po-num <%= 'po-strong' if %i[total active not_referred referred].include?(k) %>"><%= po_link.call(row.counts[k], row.tracker.id, k) %></td>
+                <td class="po-num <%= 'po-strong' if %i[total active not_referred referred].include?(k) %> <%= 'po-zero' if row.counts[k].to_i.zero? %>"><%= po_link.call(row.counts[k], row.tracker.id, k) %></td>
               <% end %>
             </tr>
           <% end %>
           <tr class="po-totals">
             <td class="po-name"><%= l(:po_grand_total) %></td>
             <% cols.each do |k| %>
-              <td class="po-num"><%= po_link.call(stats.totals[k], nil, k) %></td>
+              <td class="po-num <%= 'po-strong' if %i[total active not_referred referred].include?(k) %>"><%= po_link.call(stats.totals[k], nil, k) %></td>
             <% end %>
           </tr>
         </tbody>
@@ -136,9 +136,9 @@
           <% other.rows.each do |row| %>
             <tr class="<%= cycle('odd', 'even') %>">
               <td class="po-name"><%= po_link2.call(row.tracker.name, row.tracker.id, :total) %></td>
-              <td class="po-num"><%= po_link2.call(row.open, row.tracker.id, :open) %></td>
-              <td class="po-num"><%= po_link2.call(row.closed, row.tracker.id, :closed) %></td>
-              <td class="po-num po-strong"><%= po_link2.call(row.total, row.tracker.id, :total) %></td>
+              <td class="po-num <%= 'po-zero' if row.open.zero? %>"><%= po_link2.call(row.open, row.tracker.id, :open) %></td>
+              <td class="po-num <%= 'po-zero' if row.closed.zero? %>"><%= po_link2.call(row.closed, row.tracker.id, :closed) %></td>
+              <td class="po-num po-strong <%= 'po-zero' if row.total.zero? %>"><%= po_link2.call(row.total, row.tracker.id, :total) %></td>
             </tr>
           <% end %>
         </tbody>
