@@ -290,3 +290,5 @@
 .po-hb-ref { background: #2e9e5b; }
 .po-hb-not { background: #f59e0b; }
 .po-hb-can { background: #d92d20; }
+
+.po-legend-names li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }

@@ -1,27 +1,26 @@
-<%# locals: title, rows (array of [name, counts]), limit %>
-<% rows = rows.sort_by { |_, c| -c[:total].to_i }
+<%# locals: title, rows (array of [name, counts]), limit. Donut: one slice per row, sized by its total. %>
+<% palette = %w[#1f6feb #2e9e5b #f59e0b #8b5cf6 #06b6d4 #ec4899 #84cc16 #f97316 #94a3b8]
+   rows = rows.select { |_, c| c[:total].to_i.positive? }.sort_by { |_, c| -c[:total].to_i }
    if rows.size > limit
      rest = rows.drop(limit - 1)
-     sum = ->(k) { rest.sum { |_, c| c[k].to_i } }
-     rows = rows.first(limit - 1) + [[l(:po_bars_other, count: rest.size),
-       {total: sum.call(:total), referred: sum.call(:referred), not_referred: sum.call(:not_referred), cancelled: sum.call(:cancelled)}]]
+     rows = rows.first(limit - 1) + [[l(:po_bars_other, count: rest.size), {total: rest.sum { |_, c| c[:total].to_i }}]]
    end
-   peak = [rows.map { |_, c| c[:total].to_i }.max.to_i, 1].max %>
+   grand = rows.sum { |_, c| c[:total].to_i }
+   offset = 0.0
+   stops = rows.each_with_index.map do |(_, c), i|
+     from = offset
+     offset += c[:total].to_i * 100.0 / grand
+     to = i == rows.size - 1 ? 100.0 : offset
+     "#{palette[i % palette.size]} #{from.round(2)}% #{to.round(2)}%"
+   end %>
 <% if rows.any? %>
   <h3 class="po-side-sub"><%= title %></h3>
-  <ul class="po-hbars">
-    <% rows.each do |name, c| %>
-      <% total = c[:total].to_i %>
-      <li title="<%= name %>">
-        <div class="po-hbar-head"><span><%= name %></span><b><%= total %></b></div>
-        <div class="po-hbar" style="width: <%= (total * 100.0 / peak).round(1) %>%">
-          <% [[:referred, 'po-hb-ref', :po_referred], [:not_referred, 'po-hb-not', :po_not_referred], [:cancelled, 'po-hb-can', :po_cancelled]].each do |key, css, label| %>
-            <% n = c[key].to_i %>
-            <% next if n.zero? %>
-            <i class="<%= css %>" style="flex: <%= n %>" title="<%= l(label) %>: <%= n %>"></i>
-          <% end %>
-        </div>
-      </li>
-    <% end %>
-  </ul>
+  <div class="po-donut-row">
+    <div class="po-donut" style="background: conic-gradient(<%= stops.join(', ') %>)"><div class="po-donut-hole"><b><%= grand %></b><small><%= l(:po_total) %></small></div></div>
+    <ul class="po-legend po-legend-names">
+      <% rows.each_with_index do |(name, c), i| %>
+        <li title="<%= name %>"><i style="background:<%= palette[i % palette.size] %>"></i><span><%= name %></span><b><%= c[:total] %></b><em><%= number_with_precision(c[:total].to_i * 100.0 / grand, precision: 1) %>%</em></li>
+      <% end %>
+    </ul>
+  </div>
 <% end %>
