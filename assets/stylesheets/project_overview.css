@@ -324,4 +324,8 @@
   .po-layout.po-tab-overview .po-aside { display: block !important; break-before: page; }
   .po-tab-overview .po-side { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; border: 0; box-shadow: none; padding: 0; }
   .po-tab-overview .po-chart { break-inside: avoid; }
+  /* Header words must never break in the middle: wrap only between words */
+  .po-tab-overview table.po-matrix th { white-space: normal !important; word-break: keep-all !important; overflow-wrap: normal !important; hyphens: none; min-width: 0 !important; font-size: 9.5px; }
+  .po-tab-overview table.po-matrix thead th.po-name { width: 17%; }
+  .po-tab-overview table.po-matrix td.po-num { white-space: nowrap; }
 }
