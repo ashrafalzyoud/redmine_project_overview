@@ -21,7 +21,6 @@
   <% if records.empty? %>
     <p class="nodata"><%= l(:label_no_data) %> · #199</p>
   <% else %>
-    <p class="poi-info"><%= l(:poi_jod) %> <%= l(:poi_ratio_note) %></p>
     <% refreshable = records.select { |item| can_update && item.attributes_editable? } %>
     <% if refreshable.any? %>
       <div class="poi-actions">
