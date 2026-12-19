@@ -1,6 +1,6 @@
 <% html_title l(:po_dashboard) %>
 <% content_for :header_tags do %>
-  <%= stylesheet_link_tag 'project_overview', plugin: 'redmine_project_overview' %>
+  <%= stylesheet_link_tag 'project_overview', plugin: 'redmine_project_overview', media: 'all' %>
 <% end %>
 <% po_tab = %w[overview money follow].include?(params[:ovtab]) ? params[:ovtab] : 'overview' %>
 <h2 class="po-screen-title"><%= l(:po_dashboard) %></h2>

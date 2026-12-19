@@ -6,7 +6,7 @@ Redmine::Plugin.register :redmine_project_overview do
   name 'Redmine Project Overview'
   author 'Ashraf Alzyoud'
   description 'Standalone procurement dashboard alongside the original Redmine project overview.'
-  version '0.9.8'
+  version '0.9.9'
   requires_redmine version_or_higher: '5.0.0'
 
   project_module :procurement_dashboard do
