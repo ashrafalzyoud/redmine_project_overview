@@ -15,7 +15,7 @@
    end %>
 <% if rows.any? %>
   <h3 class="po-side-sub"><%= title %></h3>
-  <div class="po-donut-row">
+  <div class="po-donut-row po-donut-stack">
     <div class="po-donut" style="background: conic-gradient(<%= stops.join(', ') %>)"><div class="po-donut-hole"><b><%= grand %></b><small><%= l(:po_total) %></small></div></div>
     <ul class="po-legend po-legend-names">
       <% rows.each_with_index do |(name, c), i| %>

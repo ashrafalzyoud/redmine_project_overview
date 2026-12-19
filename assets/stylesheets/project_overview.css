@@ -291,4 +291,11 @@
 .po-hb-not { background: #f59e0b; }
 .po-hb-can { background: #d92d20; }
 
-.po-legend-names li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
+
+/* Donut on top, full-width legend below so long names show completely */
+.po-layout .po-side .po-donut-row.po-donut-stack { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 10px; }
+.po-donut-stack .po-legend { width: 100%; flex: none; }
+.po-donut-stack .po-legend li { align-items: flex-start; border-bottom: 1px solid #f0f3f7; padding: 5px 0; }
+.po-donut-stack .po-legend li i { margin-top: 5px; }
+.po-donut-stack .po-legend li span { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.po-donut-stack .po-legend li b { min-width: 28px; text-align: end; }
