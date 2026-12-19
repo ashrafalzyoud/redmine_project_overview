@@ -14,6 +14,7 @@
      "#{palette[i % palette.size]} #{from.round(2)}% #{to.round(2)}%"
    end %>
 <% if rows.any? %>
+  <div class="po-chart">
   <h3 class="po-side-sub"><%= title %></h3>
   <div class="po-donut-row po-donut-stack">
     <div class="po-donut" style="background: conic-gradient(<%= stops.join(', ') %>)"><div class="po-donut-hole"><b><%= grand %></b><small><%= l(:po_total) %></small></div></div>
@@ -22,5 +23,6 @@
         <li title="<%= name %>"><i style="background:<%= palette[i % palette.size] %>"></i><span><%= name %></span><b><%= c[:total] %></b><em><%= number_with_precision(c[:total].to_i * 100.0 / grand, precision: 1) %>%</em></li>
       <% end %>
     </ul>
+  </div>
   </div>
 <% end %>

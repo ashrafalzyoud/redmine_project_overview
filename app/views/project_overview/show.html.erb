@@ -2,8 +2,10 @@
 <% content_for :header_tags do %>
   <%= stylesheet_link_tag 'project_overview', plugin: 'redmine_project_overview' %>
 <% end %>
-<h2><%= l(:po_dashboard) %></h2>
-<div class="po-layout">
+<% po_tab = %w[overview money follow].include?(params[:ovtab]) ? params[:ovtab] : 'overview' %>
+<h2 class="po-screen-title"><%= l(:po_dashboard) %></h2>
+<h2 class="po-print-title"><%= [@project.name, @sub&.name].compact.join(' – ') %></h2>
+<div class="po-layout po-tab-<%= po_tab %>">
   <section class="po-main">
     <%= render partial: 'project_overview/procurement', locals: {project: @project, po_sub: @sub} %>
   </section>

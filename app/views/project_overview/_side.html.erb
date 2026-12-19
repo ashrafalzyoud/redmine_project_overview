@@ -23,7 +23,7 @@
   <% if active > 0 || batch_total.positive? %>
     <div class="box po-side">
       <% alerts = RedmineProjectOverview::AlertStats.new(project, po_sub) %>
-      <h3><%= l(:po_alerts_title) %></h3>
+      <h3 class="po-alerts-title"><%= l(:po_alerts_title) %></h3>
       <ul class="po-alerts">
         <% late_companies = begin
              ins = (@po_insights ||= {})['follow'] ||= RedmineProjectOverview::Insights.new(po_sub || project, 'follow')
@@ -52,6 +52,7 @@
       <%= render partial: 'project_overview/bars', locals: {title: l(:po_bars_by_unit), limit: 8,
             rows: unit_stats.rows.map { |r| [r.tracker.name, r.counts] }} %>
 
+      <div class="po-chart">
       <h3 class="po-side-sub"><%= l(:po_side_title) %></h3>
       <div class="po-donut-row">
         <div class="po-donut" style="background: conic-gradient(<%= donut_all %>)"><div class="po-donut-hole"><b><%= total %></b><small><%= l(:po_total) %></small></div></div>
@@ -62,6 +63,9 @@
         </ul>
       </div>
 
+      </div>
+
+      <div class="po-chart">
       <h3 class="po-side-sub"><%= l(:po_side_supply_title) %></h3>
       <div class="po-donut-row">
         <div class="po-donut" style="background: conic-gradient(<%= donut %>)"><div class="po-donut-hole"><b><%= ref %></b><small><%= l(:po_referred) %></small></div></div>
@@ -70,6 +74,7 @@
           <li><i style="background:#f59e0b"></i><span><%= l(:po_partial) %></span><b><%= t[:partial] %></b></li>
           <li><i style="background:#2e9e5b"></i><span><%= l(:po_full) %></span><b><%= t[:full] %></b></li>
         </ul>
+      </div>
       </div>
 
     </div>
