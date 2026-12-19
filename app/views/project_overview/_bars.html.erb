@@ -1,0 +1,27 @@
+<%# locals: title, rows (array of [name, counts]), limit %>
+<% rows = rows.sort_by { |_, c| -c[:total].to_i }
+   if rows.size > limit
+     rest = rows.drop(limit - 1)
+     sum = ->(k) { rest.sum { |_, c| c[k].to_i } }
+     rows = rows.first(limit - 1) + [[l(:po_bars_other, count: rest.size),
+       {total: sum.call(:total), referred: sum.call(:referred), not_referred: sum.call(:not_referred), cancelled: sum.call(:cancelled)}]]
+   end
+   peak = [rows.map { |_, c| c[:total].to_i }.max.to_i, 1].max %>
+<% if rows.any? %>
+  <h3 class="po-side-sub"><%= title %></h3>
+  <ul class="po-hbars">
+    <% rows.each do |name, c| %>
+      <% total = c[:total].to_i %>
+      <li title="<%= name %>">
+        <div class="po-hbar-head"><span><%= name %></span><b><%= total %></b></div>
+        <div class="po-hbar" style="width: <%= (total * 100.0 / peak).round(1) %>%">
+          <% [[:referred, 'po-hb-ref', :po_referred], [:not_referred, 'po-hb-not', :po_not_referred], [:cancelled, 'po-hb-can', :po_cancelled]].each do |key, css, label| %>
+            <% n = c[key].to_i %>
+            <% next if n.zero? %>
+            <i class="<%= css %>" style="flex: <%= n %>" title="<%= l(label) %>: <%= n %>"></i>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

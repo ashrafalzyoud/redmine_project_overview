@@ -46,6 +46,12 @@
         <% end %>
       </ul>
 
+      <%= render partial: 'project_overview/bars', locals: {title: l(:po_bars_by_type), limit: 8,
+            rows: stats.rows.map { |r| [r.tracker.name, r.counts] }} %>
+      <% unit_stats = (@po_unit_stats ||= RedmineProjectOverview::UnitStats.new(project, po_sub)) %>
+      <%= render partial: 'project_overview/bars', locals: {title: l(:po_bars_by_unit), limit: 8,
+            rows: unit_stats.rows.map { |r| [r.tracker.name, r.counts] }} %>
+
       <h3 class="po-side-sub"><%= l(:po_side_title) %></h3>
       <div class="po-donut-row">
         <div class="po-donut" style="background: conic-gradient(<%= donut_all %>)"><div class="po-donut-hole"><b><%= total %></b><small><%= l(:po_total) %></small></div></div>

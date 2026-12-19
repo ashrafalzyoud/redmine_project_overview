@@ -158,3 +158,6 @@ en:
   poi_cf_58: "Procurement payment letter date"
   poi_cf_28: "Company award notification date"
   poi_cf_398: "Last delivery date"
+  po_bars_by_type: "By tender type"
+  po_bars_by_unit: "By requesting unit"
+  po_bars_other: "Other (%{count})"

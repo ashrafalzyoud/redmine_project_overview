@@ -85,7 +85,7 @@
     <% if stats.unclassified > 0 %>
       <p class="po-note"><%= l(:po_unclassified_note, count: stats.unclassified) %></p>
     <% end %>
-    <% unit_stats = RedmineProjectOverview::UnitStats.new(project, po_sub) %>
+    <% unit_stats = (@po_unit_stats ||= RedmineProjectOverview::UnitStats.new(project, po_sub)) %>
     <% if unit_stats.rows.any? %>
       <h3 class="po-unit-title"><%= l(:po_unit_title) %></h3>
       <%= render partial: 'project_overview/matrix', locals: {stats: unit_stats, po_link: po_link, head: l(:po_unit_head), unit: true} %>
