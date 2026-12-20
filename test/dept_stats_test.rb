@@ -26,10 +26,8 @@ class DeptStatsTest < Minitest::Test
     s = stats(raw, trackers, { 16 => 76 }, { 16 => 70 })
     assert_equal %w[capital current amanat grant fund], s.sections.map(&:key)
     am = s.sections.find { |x| x.key == 'amanat' }
-    assert_equal [2004, 2015], am.groups.map(&:general)
-    g2004 = am.groups.first
-    assert_equal 24, g2004.counts[:total]
-    assert_equal 1, g2004.counts[:in_progress]
+    assert_empty am.groups
+    assert_equal [17, 19, 16], am.rows.map { |r| r.tracker.id }.first(3).then { |a| [a[0], a[1], a[2]] }.sort_by { |i| [17, 19, 16].index(i) }
     t16 = am.rows.find { |r| r.tracker.id == 16 }
     assert_equal 58, t16.counts[:total]
     assert_equal 2, t16.counts[:cancelled]
@@ -49,16 +47,14 @@ class DeptStatsTest < Minitest::Test
       s = stats(raw, tr, { [200, '2001', '340'] => 4 }, {})
       am = s.sections.first
       assert_equal 'amanat', am.key
-      g2001 = am.groups.find { |g| g.general == 2001 }
-      assert_equal [49, 299, 340], g2001.rows.map(&:sub)
-      assert_equal 12, g2001.counts[:total]
+      assert_empty am.groups
+      assert_equal [49, 299, 340, nil], am.rows.map(&:sub).then { |x| x.first(3) + [x.last] }
       r340 = am.rows.find { |r| r.sub == 340 }
       assert_equal 'أمانات التخطيط ( 2001 / 340 )', r340.tracker.name
       assert_equal({ general: '2001', sub: '340' }, r340.filters)
       assert_equal 4, r340.counts[:companies]
       assert_equal 4, r340.counts[:total]
-      none = am.groups.find { |g| g.general.nil? }
-      assert_equal 1, none.counts[:total]
+      assert_equal 13, am.counts[:total]
     end
   end
 

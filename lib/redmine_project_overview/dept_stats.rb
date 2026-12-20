@@ -142,16 +142,12 @@ module RedmineProjectOverview
       SECTIONS.each do |sec_key|
         rows = keys.select { |k| @ids[sec_key].include?(tracker_id_of(k)) }.map { |k| build_row(k) }.compact
         next if rows.empty?
-        rows.sort_by! { |r| [r.general || 1 << 30, r.sub || 0, r.tracker.name.to_s] }
+        rows.sort_by! do |r|
+          # name-numbered items first, then the numbered amanat trackers one tracker after another
+          [r.filters ? 1 : 0, r.filters ? r.tracker.id : 0, r.general || 1 << 30, r.sub || 0, r.tracker.name.to_s]
+        end
         sec = Section.new(key: sec_key, counts: self.class.blank_counts, rows: rows, groups: [])
         rows.each { |r| add(sec.counts, r.counts) }
-        if sec_key == 'amanat'
-          rows.group_by(&:general).each do |g, rs|
-            grp = Group.new(general: g, counts: self.class.blank_counts, rows: rs)
-            rs.each { |r| add(grp.counts, r.counts) }
-            sec.groups << grp
-          end
-        end
         add(@totals, sec.counts)
         @sections << sec
       end
