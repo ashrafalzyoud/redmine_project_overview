@@ -347,4 +347,17 @@
 .po-wrap table.po-matrix.po-dept td.po-name { white-space: normal; line-height: 1.45; padding-inline: 10px; }
 .po-wrap table.po-matrix.po-dept td.po-name bdi { unicode-bidi: isolate; }
 
-.poi-finance.poi-dept th:first-child, .poi-finance.poi-dept td:first-child { min-width: 420px; width: 36%; white-space: normal; }
+
+/* Department financial position: same name column in both tables, cleaner look */
+.poi h3.poi-yr { display:inline-block; margin:18px 0 10px!important; padding:6px 16px; border-radius:999px; background:#eaf1fb; color:#1858ab; font-size:15px; border:1px solid #cfe0f5; }
+.poi h4.poi-yr-sub { margin:18px 0 8px!important; color:#33475b; font-size:14px; padding-inline-start:10px; border-inline-start:4px solid #1f6feb; }
+.poi table.poi-finance.poi-dept { table-layout:fixed; width:100%; min-width:1000px; border-collapse:separate; border-spacing:0; border:1px solid #dbe3ec; border-radius:10px; overflow:hidden; box-shadow:0 1px 3px rgba(31,45,61,.06); }
+.poi table.poi-finance.poi-dept .poi-name-col { width:340px; }
+.poi table.poi-finance.poi-dept thead th { background:linear-gradient(#f7f9fc,#eef2f7); color:#33475b; font-weight:600; font-size:12.5px; padding:10px 6px; border:none; border-bottom:1px solid #dbe3ec; }
+.poi table.poi-finance.poi-dept td { padding:9px 6px; border:none; border-bottom:1px solid #eef1f5; background:#fff; text-align:center; font-size:13px; min-width:0; }
+.poi table.poi-finance.poi-dept tbody tr:nth-child(even) td { background:#fafbfd; }
+.poi table.poi-finance.poi-dept tbody tr:hover td { background:#f1f6fd; }
+.poi table.poi-finance.poi-dept td:first-child, .poi table.poi-finance.poi-dept th:first-child { position:static; text-align:start; min-width:0; width:340px; padding-inline:14px; font-weight:500; }
+.poi table.poi-finance.poi-dept td:first-child a { color:#1b2733; text-decoration:none; }
+.poi table.poi-finance.poi-dept td:first-child a:hover { color:#1f6feb; text-decoration:underline; }
+.poi table.poi-finance.poi-dept tr.poi-sum td { background:#e9f1fc!important; color:#12365f; border-top:2px solid #9cb6d5; }

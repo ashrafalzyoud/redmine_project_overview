@@ -40,11 +40,12 @@
     <% end %>
     <% groups.sort_by(&:first).reverse_each do |year, items| %>
       <% totals = fields.totals(items); items = items.sort_by { |item| dept ? [fields.dept_item_name(item), item.id] : [fields.value(530, item), fields.value(12, item), item.id] } %>
-      <h3><%= l(:poi_finance_year) %> · <%= year %></h3>
+      <h3<%= ' class="poi-yr"'.html_safe if dept %>><%= l(:poi_finance_year) %> · <%= year %></h3>
       <% [model::AMOUNTS + [461], request_sets].each_with_index do |columns, index| %>
-        <% if index == 1 %><h4><%= l(:poi_finance_details) %></h4><% end %>
+        <% if index == 1 %><h4<%= ' class="poi-yr poi-yr-sub"'.html_safe if dept %>><%= l(:poi_finance_details) %></h4><% end %>
         <div class="po-scroll">
           <table class="list poi-finance<%= ' poi-dept' if dept %>">
+            <% if dept %><colgroup><col class="poi-name-col"><col span="<%= columns.size %>"></colgroup><% end %>
             <thead><tr>
               <th><%= l(dept ? :po_item_head : :poi_committee) %></th>
               <% unless dept %><th><%= l(:poi_division) %></th><% end %>
