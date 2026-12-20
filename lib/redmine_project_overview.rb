@@ -47,6 +47,10 @@ module RedmineProjectOverview
     'dept_item_cancelled'  => '52',
     'dept_item_partial'    => '7',
     'dept_item_full'       => '8',
+    # Amanat trackers whose issues carry the general / sub item numbers (custom fields below).
+    'dept_numbered_ids'    => '200,201,202,203,204,205,206,207,213,222',
+    'dept_general_field'   => '536',
+    'dept_sub_field'       => '537',
     'dept_company_tracker' => '126',
     'dept_batch_tracker'   => '128'
   }.freeze

@@ -181,3 +181,5 @@ ar:
   po_set_dept_item_status: "حالات البند: %{kind}"
   po_set_dept_chain: "تراكر %{kind}"
   po_pay_rate: "نسبة التسديد"
+  poi_pending_dept: "دفعات قيد الإجراء لدى الإدارة"
+  po_undefined: "غير محدد"

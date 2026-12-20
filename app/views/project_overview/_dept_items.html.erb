@@ -1,6 +1,6 @@
 <%# locals: stats (DeptStats), project, po_sub %>
 <%
-  dept_link = lambda do |text, tracker_ids, key|
+  dept_link = lambda do |text, tracker_ids, key, filters = nil|
     next (text.is_a?(Integer) ? '–' : text.to_s) if text.is_a?(Integer) && text.zero?
     f = ['tracker_id']
     op = { 'tracker_id' => '=' }
@@ -21,6 +21,17 @@
     else
       next text.to_s
     end
+    if filters
+      { general: RedmineProjectOverview.settings['dept_general_field'], sub: RedmineProjectOverview.settings['dept_sub_field'] }.each do |part, fid|
+        cf = "cf_#{fid.to_i}"
+        f << cf
+        if filters[part].to_s.empty?
+          op[cf] = '!*'
+        else
+          op[cf] = '='; v[cf] = [filters[part].to_s]
+        end
+      end
+    end
     if po_sub
       f << 'subproject_id'; op['subproject_id'] = '='; v['subproject_id'] = [po_sub.id.to_s]
     else
@@ -29,10 +40,10 @@
     link_to text, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v)
   end
   dept_cols = %i[total cancelled active in_progress partial full companies batches]
-  dept_cells = lambda do |counts, ids|
+  dept_cells = lambda do |counts, ids, filters = nil, plain = false|
     dept_cols.map do |k|
       cls = "po-num po-c-#{k} #{'po-strong' if %i[total active].include?(k)} #{'po-zero' if counts[k].to_i.zero?}"
-      content_tag(:td, dept_link.call(counts[k], ids, k), class: cls)
+      content_tag(:td, plain ? (counts[k].to_i.zero? ? '–' : counts[k]) : dept_link.call(counts[k], ids, k, filters), class: cls)
     end.join.html_safe
   end
 %>
@@ -65,13 +76,13 @@
               <% sec.groups.each do |grp| %>
                 <tr class="po-grp">
                   <td class="po-name"><b><%= grp.general ? "#{l(:po_general_item)} #{grp.general}" : l(:po_no_number) %></b></td>
-                  <%= dept_cells.call(grp.counts, grp.rows.map { |r| r.tracker.id }) %>
+                  <%= dept_cells.call(grp.counts, nil, nil, true) %>
                   <%= render partial: 'project_overview/rate_cell', locals: { rate: RedmineProjectOverview.rate(grp.counts) } %>
                 </tr>
                 <% grp.rows.each do |row| %>
                   <tr class="<%= cycle('odd', 'even') %> po-subrow">
-                    <td class="po-name"><%= dept_link.call(row.tracker.name, row.tracker.id, :total) %></td>
-                    <%= dept_cells.call(row.counts, row.tracker.id) %>
+                    <td class="po-name"><%= dept_link.call(row.tracker.name, row.tracker.id, :total, row.filters) %></td>
+                    <%= dept_cells.call(row.counts, row.tracker.id, row.filters) %>
                     <%= render partial: 'project_overview/rate_cell', locals: { rate: RedmineProjectOverview.rate(row.counts) } %>
                   </tr>
                 <% end %>
@@ -79,15 +90,15 @@
             <% else %>
               <% sec.rows.each do |row| %>
                 <tr class="<%= cycle('odd', 'even') %>">
-                  <td class="po-name"><%= dept_link.call(row.tracker.name, row.tracker.id, :total) %></td>
-                  <%= dept_cells.call(row.counts, row.tracker.id) %>
+                  <td class="po-name"><%= dept_link.call(row.tracker.name, row.tracker.id, :total, row.filters) %></td>
+                  <%= dept_cells.call(row.counts, row.tracker.id, row.filters) %>
                   <%= render partial: 'project_overview/rate_cell', locals: { rate: RedmineProjectOverview.rate(row.counts) } %>
                 </tr>
               <% end %>
             <% end %>
             <tr class="po-totals">
               <td class="po-name"><%= l(:po_grand_total) %></td>
-              <%= dept_cells.call(sec.counts, sec.rows.map { |r| r.tracker.id }) %>
+              <%= dept_cells.call(sec.counts, sec.rows.map { |r| r.tracker.id }.uniq) %>
               <%= render partial: 'project_overview/rate_cell', locals: { rate: RedmineProjectOverview.rate(sec.counts) } %>
             </tr>
           </tbody>

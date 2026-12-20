@@ -1,5 +1,7 @@
 require 'minitest/autorun'
 require 'ostruct'
+require 'minitest/mock'
+module I18n; def self.t(*) = 'x'; end
 module Setting; def self.plugin_redmine_project_overview = {}; end
 class Object
   def present? = !blank?
@@ -37,6 +39,27 @@ class DeptStatsTest < Minitest::Test
     assert_equal [76, 70], [t16.counts[:companies], t16.counts[:batches]]
     assert_in_delta 100.0, RedmineProjectOverview.rate(t16.counts), 0.01
     assert_equal 58 + 10 + 14 + 3 + 18 + 5, s.totals[:total]
+  end
+
+  def test_numbered_trackers_split_by_general_and_sub
+    I18n.stub(:t, 'غير محدد') do
+      tr = [T.new(200, 'أمانات التخطيط'), T.new(16, '(2001-49) أمانات')]
+      raw = { [[200, '2001', '299'], 8] => 1, [[200, '2001', '340'], 8] => 3, [[200, '2001', '340'], 7] => 1,
+              [[200, '', ''], 8] => 1, [16, 8] => 7 }
+      s = stats(raw, tr, { [200, '2001', '340'] => 4 }, {})
+      am = s.sections.first
+      assert_equal 'amanat', am.key
+      g2001 = am.groups.find { |g| g.general == 2001 }
+      assert_equal [49, 299, 340], g2001.rows.map(&:sub)
+      assert_equal 12, g2001.counts[:total]
+      r340 = am.rows.find { |r| r.sub == 340 }
+      assert_equal 'أمانات التخطيط ( 2001 / 340 )', r340.tracker.name
+      assert_equal({ general: '2001', sub: '340' }, r340.filters)
+      assert_equal 4, r340.counts[:companies]
+      assert_equal 4, r340.counts[:total]
+      none = am.groups.find { |g| g.general.nil? }
+      assert_equal 1, none.counts[:total]
+    end
   end
 
   def test_number_parsing

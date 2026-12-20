@@ -23,7 +23,6 @@
   <% if active > 0 || batch_total.positive? %>
     <div class="box po-side">
       <% po_dept = RedmineProjectOverview.layout_for(project) == :departments %>
-      <% unless po_dept %>
       <% alerts = RedmineProjectOverview::AlertStats.new(project, po_sub) %>
       <h3 class="po-alerts-title"><%= l(:po_alerts_title) %></h3>
       <ul class="po-alerts">
@@ -36,7 +35,7 @@
           <b><%= late_companies.zero? ? '–' : link_to(late_companies, detailed_overview_path(project, ovsub: po_sub&.id, ovtab: 'follow', anchor: 'poi-late-delivery')) %></b>
         </li>
         <li class="<%= pending_count.zero? ? 'po-ok' : 'po-warn' %>">
-          <span><%= l(:poi_pending) %></span>
+          <span><%= l(po_dept ? :poi_pending_dept : :poi_pending) %></span>
           <b><%= link_to(pending_count, detailed_overview_path(project, ovsub: po_sub&.id, ovtab: 'follow', anchor: 'poi-pending')) %></b>
         </li>
         <% alerts.items.each do |it| %>
@@ -47,7 +46,6 @@
           </li>
         <% end %>
       </ul>
-      <% end %>
 
       <%= render partial: 'project_overview/bars', locals: {title: l(:po_bars_by_type), limit: 8,
             rows: stats.rows.map { |r| [r.tracker.name, r.counts] }} %>

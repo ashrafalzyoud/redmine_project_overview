@@ -181,3 +181,5 @@ en:
   po_set_dept_item_status: "Item statuses: %{kind}"
   po_set_dept_chain: "%{kind} tracker"
   po_pay_rate: "Payment rate"
+  poi_pending_dept: "Batches in progress at the department"
+  po_undefined: "Not set"
