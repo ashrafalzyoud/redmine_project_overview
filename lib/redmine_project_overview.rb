@@ -58,9 +58,9 @@ module RedmineProjectOverview
     'sg_batch_finance'     => '32,44,36,45,46,47,37,38,39,69',
     'sg_batch_paid'        => '33,105',
     'sg_company_cancelled' => '29',
-    'sg_company_admin'     => '42,78',
+    'sg_company_admin'     => '42,78,71',
     'sg_company_procurement' => '41,26,79',
-    'sg_company_finance'   => '71',
+    'sg_company_finance'   => '',
     'sg_company_paid'      => '28,105',
     'dept_company_tracker' => '126',
     'dept_batch_tracker'   => '128'

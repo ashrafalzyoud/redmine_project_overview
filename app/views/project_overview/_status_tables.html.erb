@@ -1,10 +1,13 @@
 <%# locals: project, po_sub %>
 <%
   st = RedmineProjectOverview.settings
-  groups = [[l(:po_companies), st['dept_company_tracker'].to_i, 'company'], [l(:po_batches), st['dept_batch_tracker'].to_i, 'batch']].map do |title, tid, kind|
+  sets = [[l(:po_companies), st['dept_company_tracker'].to_i, 'company'], [l(:po_batches), st['dept_batch_tracker'].to_i, 'batch']].map do |title, tid, kind|
     [title, tid, RedmineProjectOverview::StatusStats.new(project, po_sub, tid, kind)]
-  end.reject { |_, _, s| s.empty? }
-  link = lambda do |text, tid, status_ids|
+  end.reject { |_, _, s| s.total.zero? }
+  keys = (RedmineProjectOverview::StatusStats::GROUPS + ['other']).select do |k|
+    sets.any? { |_, _, s| s.groups.any? { |g| g.key == k && g.count.positive? } }
+  end
+  link = lambda do |text, tid, status_ids, tip = nil|
     f = ['tracker_id', 'status_id']
     op = { 'tracker_id' => '=', 'status_id' => status_ids ? '=' : '*' }
     v = { 'tracker_id' => [tid.to_s] }
@@ -14,41 +17,36 @@
     else
       f << 'subproject_id'; op['subproject_id'] = '*'
     end
-    link_to text, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v), target: '_blank', rel: 'noopener'
+    link_to text, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v), target: '_blank', rel: 'noopener', title: tip
   end
-  num = ->(n, tid, ids) { n.zero? ? '–' : link.call(n, tid, ids) }
 %>
-<% if groups.any? %>
-  <div class="po-status-tables">
-    <% groups.each do |title, tid, s| %>
-      <div class="po-scroll po-status-box">
-        <table class="list issue-report po-table po-status">
-          <thead>
-            <tr>
-              <th class="po-name"><%= title %></th>
-              <th><%= l(:po_count_head) %></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="po-totals">
-              <td class="po-name"><%= l(:po_sg_total) %></td>
-              <td class="po-num po-strong"><%= num.call(s.total, tid, nil) %></td>
-            </tr>
-            <% s.groups.each do |g| %>
-              <tr class="po-sg po-sg-<%= g.key %>">
-                <td class="po-name"><b><%= l("po_sg_#{g.key}") %></b></td>
-                <td class="po-num po-strong <%= 'po-zero' if g.count.zero? %>"><%= num.call(g.count, tid, g.ids) %></td>
-              </tr>
-              <% g.rows.each do |r| %>
-                <tr class="po-sg-row">
-                  <td class="po-name"><%= link.call(r.status.name, tid, [r.status.id]) %></td>
-                  <td class="po-num <%= 'po-zero' if r.count.zero? %>"><%= num.call(r.count, tid, [r.status.id]) %></td>
-                </tr>
+<% if sets.any? %>
+  <div class="po-scroll po-status-box">
+    <table class="list issue-report po-table po-status po-status-one">
+      <thead>
+        <tr>
+          <th class="po-name"></th>
+          <th><%= l(:po_sg_total) %></th>
+          <% keys.each do |k| %><th class="po-sgh po-sgh-<%= k %>"><%= l("po_sg_#{k}") %></th><% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% sets.each do |title, tid, s| %>
+          <tr class="<%= cycle('odd', 'even') %>">
+            <td class="po-name"><b><%= title %></b></td>
+            <td class="po-num po-strong"><%= link.call(s.total, tid, nil) %></td>
+            <% keys.each do |k| %>
+              <% g = s.groups.find { |x| x.key == k } %>
+              <% if g && g.count.positive? %>
+                <% tip = g.rows.select { |r| r.count.positive? }.map { |r| "#{r.status.name}: #{r.count}" }.join(' · ') %>
+                <td class="po-num po-sgc po-sgc-<%= k %>"><%= link.call(g.count, tid, g.ids, tip) %></td>
+              <% else %>
+                <td class="po-num po-zero">0</td>
               <% end %>
             <% end %>
-          </tbody>
-        </table>
-      </div>
-    <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
   </div>
 <% end %>
