@@ -30,7 +30,7 @@
           <% late_ids = (@po_late_ids ||= RedmineProjectOverview::DeptStats.late_companies(po_sub || project)) %>
           <li class="<%= late_ids.empty? ? 'po-ok' : 'po-warn' %>">
             <span><%= l(:poi_overdue_companies) %></span>
-            <b><%= late_ids.empty? ? '–' : link_to(late_ids.size, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: ['issue_id'], op: {'issue_id' => '='}, v: {'issue_id' => [late_ids.join(',')]})) %></b>
+            <b><%= late_ids.empty? ? '–' : link_to(late_ids.size, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: ['issue_id'], op: {'issue_id' => '='}, v: {'issue_id' => [late_ids.join(',')]}), target: '_blank', rel: 'noopener') %></b>
           </li>
         <% else %>
         <% late_companies = begin
@@ -50,7 +50,7 @@
           <% label = l("po_alert_#{it.key}", days: (it.key == :decision_stale ? RedmineProjectOverview.settings['alert_decision_days'] : RedmineProjectOverview.settings['alert_stale_days'])) %>
           <li class="<%= it.count.zero? ? 'po-ok' : "po-warn po-warn-#{it.key}" %>">
             <span><%= label %></span>
-            <b><%= it.count.zero? ? '–' : link_to(it.count, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: it.filters[:f], op: it.filters[:op], v: it.filters[:v])) %></b>
+            <b><%= it.count.zero? ? '–' : link_to(it.count, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: it.filters[:f], op: it.filters[:op], v: it.filters[:v]), target: '_blank', rel: 'noopener') %></b>
           </li>
         <% end %>
       </ul>

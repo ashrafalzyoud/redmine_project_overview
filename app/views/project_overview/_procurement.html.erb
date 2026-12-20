@@ -45,7 +45,7 @@
     else
       f << 'subproject_id'; op['subproject_id'] = '*'
     end
-    link_to text, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v)
+    link_to text, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v), target: '_blank', rel: 'noopener'
   end
 %>
 
@@ -114,7 +114,7 @@
       else
         f << 'subproject_id'; op['subproject_id'] = '*'
       end
-      link_to text, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v)
+      link_to text, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v), target: '_blank', rel: 'noopener'
     end
   %>
   <% if other.rows.any? %>

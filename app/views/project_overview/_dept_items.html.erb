@@ -37,7 +37,7 @@
     else
       f << 'subproject_id'; op['subproject_id'] = '*'
     end
-    link_to (text.is_a?(String) ? content_tag(:bdi, text) : text), project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v)
+    link_to (text.is_a?(String) ? content_tag(:bdi, text) : text), project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v), target: '_blank', rel: 'noopener'
   end
   dept_cols = %i[total cancelled active in_progress partial full companies batches]
   dept_cells = lambda do |counts, ids, filters = nil, plain = false|
