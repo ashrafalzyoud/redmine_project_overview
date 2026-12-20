@@ -131,9 +131,16 @@ module RedmineProjectOverview
       value = node.custom_value_for(dept_field)&.value
       node = node.parent
     end
-    if value.blank? # a main project without an owner: take it from its sub-projects
-      value = CustomValue.where(customized_type: 'Project', customized_id: project.descendants.pluck(:id),
-                                custom_field_id: dept_field).where.not(value: [nil, '']).pluck(:value).first
+    if value.blank?
+      # A main project without an owner: look at the owners of its procurement-type sub-projects.
+      # Any sub-project owned by Procurement keeps the procurement layout; the departments layout
+      # applies only when every owner found is another department.
+      child_ids = project.descendants.pluck(:id)
+      typed = CustomValue.where(customized_type: 'Project', customized_id: child_ids, custom_field_id: type_field,
+                                value: ids('procurement_values').map(&:to_s)).pluck(:customized_id)
+      owners = CustomValue.where(customized_type: 'Project', customized_id: typed, custom_field_id: dept_field)
+                          .where.not(value: [nil, '']).pluck(:value).map { |v| v.to_s.strip }.uniq
+      return owners.any? && !owners.include?(procurement) ? :departments : :procurement
     end
     value.present? && value.to_s.strip != procurement ? :departments : :procurement
   end
