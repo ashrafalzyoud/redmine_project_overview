@@ -9,6 +9,10 @@ module RedmineProjectOverview
       scope_project = sub || project
       project_ids = scope_project.self_and_descendants.pluck(:id)
       tender_ids = RedmineProjectOverview.ids('tracker_ids')
+      if Thread.current[:po_layout] == :departments
+        st = RedmineProjectOverview.settings
+        tender_ids += DeptStats.item_tracker_ids + [st['dept_company_tracker'].to_i, st['dept_batch_tracker'].to_i]
+      end
 
       raw = Issue.visible
                  .joins(:status)

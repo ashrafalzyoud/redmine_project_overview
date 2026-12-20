@@ -31,7 +31,7 @@ class DepartmentLayoutTest < Minitest::Test
 
   def test_other_department_gets_its_own_layout_and_trackers
     assert_equal :departments, layout({561 => '754', 542 => '730'})
-    assert_equal [121, 122, 123, 124], RedmineProjectOverview.ids('tracker_ids')
+    assert_equal [121, 122, 123, 124, 234], RedmineProjectOverview.ids('tracker_ids')
   end
 
   def test_owner_and_type_are_inherited_from_parent

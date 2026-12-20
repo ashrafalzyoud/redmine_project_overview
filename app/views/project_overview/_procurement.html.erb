@@ -75,7 +75,7 @@
   <%= javascript_include_tag 'overview_tools', plugin: 'redmine_project_overview', defer: true %>
   <% if tab == 'money' %>
     <%= render partial: 'project_overview/finance', locals: {scope: po_sub || project, project: project} %>
-  <% elsif stats.rows.empty? && tab != 'follow' %>
+  <% elsif stats.rows.empty? && tab != 'follow' && !(tab == 'overview' && RedmineProjectOverview.layout_for(project) == :departments) %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% elsif tab != 'overview' %>
     <%= render partial: 'project_overview/insights', locals: {tab: tab, scope: po_sub || project} %>
@@ -89,6 +89,10 @@
     <% if unit_stats.rows.any? %>
       <h3 class="po-unit-title"><%= l(:po_unit_title) %></h3>
       <%= render partial: 'project_overview/matrix', locals: {stats: unit_stats, po_link: po_link, head: l(:po_unit_head), unit: true} %>
+    <% end %>
+    <% if RedmineProjectOverview.layout_for(project) == :departments %>
+      <% dept_stats = (@po_dept_stats ||= RedmineProjectOverview::DeptStats.new(project, po_sub)) %>
+      <%= render partial: 'project_overview/dept_items', locals: {stats: dept_stats, project: project, po_sub: po_sub} %>
     <% end %>
   <% end %>
 

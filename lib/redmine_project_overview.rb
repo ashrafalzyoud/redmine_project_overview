@@ -37,7 +37,18 @@ module RedmineProjectOverview
     # department" (ادارة المشتريات) and the tender trackers used by the other departments.
     'dept_field_id'        => '542',
     'procurement_dept_value' => '812',
-    'dept_tracker_ids'     => '121,122,123,124'
+    'dept_tracker_ids'     => '121,122,123,124,234',
+    # Department payment items (بنود التسديد), grouped by classification (field 92 in the workflow).
+    'dept_capital_ids'     => '3,8,132,9,14,190,214,215,18,218,131,11,12,133,220,32,33,34,219,85,86,87,169,168,130,72,111,57,65,115,216,217,239',
+    'dept_current_ids'     => '1,4,5,167,6,175,2,28,29,30,31,241,77,78,79,80,81,82,83,84,71,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,68,67,61,62,63,64,75,102,221,104,105,106,107,108,109,110,134',
+    'dept_amanat_ids'      => '192,222,223,171,76,213,99,13,20,186,209,94,25,193,195,35,7,10,66,210,194,17,19,176,178,16,189,191,200,90,95,88,196,40,36,89,23,39,38,91,174,136,114,201,116,56,202,118,22,204,188,112,24,120,203,93,137,74,21,92,138,173,73,58,69,119,59,206,117,27,205,177,98,113,37,185,197,211,70,179,97,100,101,96,135,170,60,26,207',
+    'dept_grant_ids'       => '172',
+    'dept_fund_ids'        => '139',
+    'dept_item_cancelled'  => '52',
+    'dept_item_partial'    => '7',
+    'dept_item_full'       => '8',
+    'dept_company_tracker' => '126',
+    'dept_batch_tracker'   => '128'
   }.freeze
 
   def self.settings
@@ -148,6 +159,7 @@ end
 
 require_relative 'redmine_project_overview/procurement_stats'
 require_relative 'redmine_project_overview/other_stats'
+require_relative 'redmine_project_overview/dept_stats'
 require_relative 'redmine_project_overview/alert_stats'
 require_relative 'redmine_project_overview/insights'
 require_relative 'redmine_project_overview/pending_batches'

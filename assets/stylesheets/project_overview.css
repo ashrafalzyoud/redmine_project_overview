@@ -329,3 +329,12 @@
   .po-tab-overview table.po-matrix thead th.po-name { width: 17%; }
   .po-tab-overview table.po-matrix td.po-num { white-space: nowrap; }
 }
+
+/* Department payment items */
+.po-sec { margin: 0 0 12px; }
+.po-sec > summary { cursor: pointer; padding: 8px 12px; background: #eef2f7; border: 1px solid #d5dde8; border-radius: 6px; display: flex; justify-content: space-between; gap: 12px; color: #1f2d3d; }
+.po-sec[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.po-sec-sum { color: #5a6b7d; font-size: 12px; }
+.po-matrix.po-dept tr.po-grp td { background: #e6edf6; font-weight: 600; }
+.po-matrix.po-dept tr.po-subrow td.po-name { padding-inline-start: 22px; }
+@media print { .po-sec > summary { padding: 3px 8px; font-size: 12px; } }

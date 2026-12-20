@@ -72,3 +72,24 @@
     </p>
   <% end %>
 </fieldset>
+<fieldset class="box tabular">
+  <legend><%= l(:po_items_title) %></legend>
+  <% %w[capital current amanat grant fund].each do |sec| %>
+    <p>
+      <label><%= l(:po_set_dept_items, sec: l("po_sec_#{sec}")) %></label>
+      <%= text_field_tag "settings[dept_#{sec}_ids]", s["dept_#{sec}_ids"], size: 40 %>
+    </p>
+  <% end %>
+  <% [['dept_item_cancelled', l(:po_cancelled)], ['dept_item_partial', l(:po_partial)], ['dept_item_full', l(:po_full)]].each do |key, kind| %>
+    <p>
+      <label><%= l(:po_set_dept_item_status, kind: kind) %></label>
+      <%= text_field_tag "settings[#{key}]", s[key], size: 20 %>
+    </p>
+  <% end %>
+  <% [['dept_company_tracker', l(:po_companies)], ['dept_batch_tracker', l(:po_batches)]].each do |key, kind| %>
+    <p>
+      <label><%= l(:po_set_dept_chain, kind: kind) %></label>
+      <%= text_field_tag "settings[#{key}]", s[key], size: 10 %>
+    </p>
+  <% end %>
+</fieldset>
