@@ -12,7 +12,7 @@ module RedmineProjectOverview
     # Department financial position (tracker 184): same money columns, item/class/year instead of committee/division.
     DEPT_TRACKER = 184
     DEPT_FINANCE = (AMOUNTS + [466, 586, 529, 461, 447, 539, 717, 536, 537]).freeze
-    DEPT_REQUEST_COLUMNS = [466, 586, :active, 529, :rate].freeze
+    DEPT_REQUEST_COLUMNS = [466, 586, :active, 529, :not_referred, :rate].freeze
 
     class NotEditable < StandardError; end
 
@@ -38,7 +38,8 @@ module RedmineProjectOverview
       total, cancelled, awarded = values.values_at(466, 586, 529)
       active = total - cancelled if total && cancelled
       rate = BigDecimal(awarded.to_s) * 100 / active if awarded && active&.positive?
-      {active: active, rate: rate}
+      not_referred = active - awarded if active && awarded
+      {active: active, rate: rate, not_referred: not_referred}
     end
 
     def self.editable_ids(item)

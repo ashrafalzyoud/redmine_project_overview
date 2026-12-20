@@ -8,7 +8,7 @@
   request_sets = dept ? model::DEPT_REQUEST_COLUMNS : model::REQUEST_COLUMNS
   titles = IssueCustomField.where(id: (dept ? model::DEPT_FINANCE : model::FINANCE)).pluck(:id, :name).to_h
   titles.merge!(466 => l(:poi_requests_total), 586 => l(:po_cancelled), active: l(:po_active),
-                529 => l(:po_referred), 588 => l(:po_not_referred), rate: l(:poi_award_share))
+                529 => l(:po_referred), 588 => l(:po_not_referred), rate: l(:poi_award_share), not_referred: l(:po_not_referred))
   can_update = !dept && RedmineProjectOverview.finance_access?(project)
   editable = records.to_h { |item| [item.id, can_update ? model.editable_ids(item) : []] }
   display = lambda do |amount, id|
@@ -49,7 +49,7 @@
               <th><%= l(dept ? :po_item_head : :poi_committee) %></th>
               <% unless dept %><th><%= l(:poi_division) %></th><% end %>
               <% columns.each do |id| %><th><%= titles[id] || "##{id}" %></th><% end %>
-              <% if index.zero? %><th><%= l(:field_updated_on) %></th><% end %>
+              <% if index.zero? && !dept %><th><%= l(:field_updated_on) %></th><% end %>
             </tr></thead>
             <tbody>
               <% items.each do |item| %>
@@ -72,13 +72,13 @@
                       <% end %>
                     </td>
                   <% end %>
-                  <% if index.zero? %><td><%= format_time(item.updated_on) %></td><% end %>
+                  <% if index.zero? && !dept %><td><%= format_time(item.updated_on) %></td><% end %>
                 </tr>
               <% end %>
               <tr class="poi-sum">
                 <td><%= l(:poi_sum) %></td><% unless dept %><td></td><% end %>
                 <% columns.each do |id| %><td dir="ltr"><%= display.call(totals[id], id) %></td><% end %>
-                <% if index.zero? %><td></td><% end %>
+                <% if index.zero? && !dept %><td></td><% end %>
               </tr>
             </tbody>
           </table>
