@@ -20,12 +20,19 @@
   %>
   <% batches = RedmineProjectOverview::PendingBatches.new(po_sub || project) %>
   <% pending_count = batches.count; batch_total = batches.total %>
-  <% if active > 0 || batch_total.positive? %>
+  <% if active > 0 || batch_total.positive? || RedmineProjectOverview.layout_for(project) == :departments %>
     <div class="box po-side">
       <% po_dept = RedmineProjectOverview.layout_for(project) == :departments %>
       <% alerts = RedmineProjectOverview::AlertStats.new(project, po_sub) %>
       <h3 class="po-alerts-title"><%= l(:po_alerts_title) %></h3>
       <ul class="po-alerts">
+        <% if po_dept %>
+          <% late_ids = (@po_late_ids ||= RedmineProjectOverview::DeptStats.late_companies(po_sub || project)) %>
+          <li class="<%= late_ids.empty? ? 'po-ok' : 'po-warn' %>">
+            <span><%= l(:poi_overdue_companies) %></span>
+            <b><%= late_ids.empty? ? '–' : link_to(late_ids.size, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: ['issue_id'], op: {'issue_id' => '='}, v: {'issue_id' => [late_ids.join(',')]})) %></b>
+          </li>
+        <% else %>
         <% late_companies = begin
              ins = (@po_insights ||= {})['follow'] ||= RedmineProjectOverview::Insights.new(po_sub || project, 'follow')
              ins.rows.sum { |r| Array(r[:companies]).count { |c| c[:bucket] == :late } }
@@ -34,6 +41,7 @@
           <span><%= l(:poi_overdue_companies) %></span>
           <b><%= late_companies.zero? ? '–' : link_to(late_companies, detailed_overview_path(project, ovsub: po_sub&.id, ovtab: 'follow', anchor: 'poi-late-delivery')) %></b>
         </li>
+        <% end %>
         <li class="<%= pending_count.zero? ? 'po-ok' : 'po-warn' %>">
           <span><%= l(po_dept ? :poi_pending_dept : :poi_pending) %></span>
           <b><%= link_to(pending_count, detailed_overview_path(project, ovsub: po_sub&.id, ovtab: 'follow', anchor: 'poi-pending')) %></b>
@@ -47,11 +55,37 @@
         <% end %>
       </ul>
 
+      <% if po_dept %>
+        <% dstats = (@po_dept_stats ||= RedmineProjectOverview::DeptStats.new(project, po_sub)) %>
+        <% dt = dstats.totals %>
+        <% dtotal = dt[:total].to_i %>
+        <% dp = ->(n) { dtotal.zero? ? 0.0 : (n.to_i * 100.0 / dtotal).round(1) } %>
+        <% d1 = dp.call(dt[:full]); d2 = (d1 + dp.call(dt[:partial])).round(1); d3 = (d2 + dp.call(dt[:in_progress])).round(1) %>
+        <% if dtotal.positive? %>
+          <div class="po-chart">
+            <h3 class="po-side-sub"><%= l(:po_items_title) %></h3>
+            <div class="po-donut-row">
+              <div class="po-donut" style="background: conic-gradient(#2e9e5b 0 <%= d1 %>%, #1f6feb <%= d1 %>% <%= d2 %>%, #f59e0b <%= d2 %>% <%= d3 %>%, #d92d20 <%= d3 %>% 100%)"><div class="po-donut-hole"><b><%= dtotal %></b><small><%= l(:po_total) %></small></div></div>
+              <ul class="po-legend">
+                <li><i style="background:#2e9e5b"></i><span><%= l(:po_full) %></span><b><%= dt[:full] %></b><em><%= number_with_precision(dp.call(dt[:full]), precision: 1) %>%</em></li>
+                <li><i style="background:#1f6feb"></i><span><%= l(:po_partial) %></span><b><%= dt[:partial] %></b><em><%= number_with_precision(dp.call(dt[:partial]), precision: 1) %>%</em></li>
+                <li><i style="background:#f59e0b"></i><span><%= l(:po_in_progress) %></span><b><%= dt[:in_progress] %></b><em><%= number_with_precision(dp.call(dt[:in_progress]), precision: 1) %>%</em></li>
+                <li><i style="background:#d92d20"></i><span><%= l(:po_cancelled) %></span><b><%= dt[:cancelled] %></b><em><%= number_with_precision(dp.call(dt[:cancelled]), precision: 1) %>%</em></li>
+              </ul>
+            </div>
+          </div>
+        <% end %>
+        <%= render partial: 'project_overview/bars', locals: {title: l(:po_bars_by_class), limit: 8,
+              rows: dstats.sections.map { |sec| [l("po_sec_#{sec.key}"), sec.counts] }} %>
+        <%= render partial: 'project_overview/bars', locals: {title: l(:po_bars_by_item), limit: 8,
+              rows: dstats.sections.flat_map(&:rows).map { |r| [r.tracker.name, r.counts] }} %>
+      <% else %>
       <%= render partial: 'project_overview/bars', locals: {title: l(:po_bars_by_type), limit: 8,
             rows: stats.rows.map { |r| [r.tracker.name, r.counts] }} %>
       <% unit_stats = (@po_unit_stats ||= RedmineProjectOverview::UnitStats.new(project, po_sub)) %>
       <%= render partial: 'project_overview/bars', locals: {title: l(:po_bars_by_unit), limit: 8,
             rows: unit_stats.rows.map { |r| [r.tracker.name, r.counts] }} %>
+      <% end %>
 
       <% if total.positive? %>
       <div class="po-chart">

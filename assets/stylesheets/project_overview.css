@@ -338,3 +338,11 @@
 .po-matrix.po-dept tr.po-grp td { background: #e6edf6; font-weight: 600; }
 .po-matrix.po-dept tr.po-subrow td.po-name { padding-inline-start: 22px; }
 @media print { .po-sec > summary { padding: 3px 8px; font-size: 12px; } }
+
+.po-wrap table.po-matrix.po-dept { min-width: 900px; }
+.po-matrix.po-dept .po-dept-name-col { width: 38%; }
+.po-matrix.po-dept .po-dept-num-col { width: 6%; }
+.po-matrix.po-dept .po-dept-rate-col { width: 14%; }
+.po-wrap table.po-matrix.po-dept thead th, .po-wrap table.po-matrix.po-dept tbody td { padding: 5px 3px; font-size: 12.5px; }
+.po-wrap table.po-matrix.po-dept td.po-name { white-space: normal; line-height: 1.45; padding-inline: 10px; }
+.po-wrap table.po-matrix.po-dept td.po-name bdi { unicode-bidi: isolate; }

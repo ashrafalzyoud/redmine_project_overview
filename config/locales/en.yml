@@ -183,3 +183,5 @@ en:
   po_pay_rate: "Payment rate"
   poi_pending_dept: "Batches in progress at the department"
   po_undefined: "Not set"
+  po_bars_by_class: "By item class"
+  po_bars_by_item: "By item type"

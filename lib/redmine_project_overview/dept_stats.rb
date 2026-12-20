@@ -42,6 +42,7 @@ module RedmineProjectOverview
       @partial = RedmineProjectOverview.ids('dept_item_partial')
       @full = RedmineProjectOverview.ids('dept_item_full')
       @raw, @trackers, @companies, @batches = raw, trackers, companies, batches
+      @labels = {}
       load(sub || project) unless raw
       compute
     end
@@ -52,6 +53,32 @@ module RedmineProjectOverview
 
     def status_ids(key)
       { 'cancelled' => @cancelled, 'partial' => @partial, 'full' => @full }[key.to_s] || []
+    end
+
+    # Companies of department items whose last delivery date has passed while still unpaid and open.
+    # Returns the issue ids.
+    def self.late_companies(scope_project)
+      st = RedmineProjectOverview.settings
+      field = st.fetch('ins_delivery', '398').to_i
+      company_t = st['dept_company_tracker'].to_i
+      done = RedmineProjectOverview.ids('done_statuses')
+      skip_parent = RedmineProjectOverview.ids('dept_item_cancelled') + RedmineProjectOverview.ids('dept_item_full')
+      project_ids = scope_project.self_and_descendants.pluck(:id)
+      scope = Issue.visible.joins(:status).where(project_id: project_ids, tracker_id: company_t)
+                   .where(issue_statuses: { is_closed: false })
+                   .joins("INNER JOIN custom_values po_d ON po_d.customized_type = 'Issue' AND po_d.customized_id = issues.id " \
+                          "AND po_d.custom_field_id = #{field} AND po_d.value <> '' AND po_d.value < '#{Date.current.iso8601}'")
+      scope = scope.where.not(status_id: done) if done.any?
+      companies = scope.pluck(:id, :parent_id, :status_id)
+      parents = Issue.where(id: companies.map { |_, par, _| par }.compact).pluck(:id, :status_id).to_h
+      candidates = companies.reject { |_, par, _| skip_parent.include?(parents[par]) }
+      ids = []
+      candidates.map(&:first).each_slice(400) do |slice|
+        batch = Issue.where(id: slice).to_a
+        payments = ReportFields.new(nil, batch, [292])
+        batch.each { |c| ids << c.id if payments.unpaid_company?(c) }
+      end
+      ids
     end
 
     private
@@ -78,6 +105,9 @@ module RedmineProjectOverview
         @raw[[key, status]] += 1
       end
       @trackers = Tracker.where(id: item_ids).index_by(&:id)
+      # general / sub item numbers are key/value list fields: show the enumeration names, not their ids
+      @labels = CustomFieldEnumeration.where(custom_field_id: [gf, sf].uniq).pluck(:custom_field_id, :id, :name)
+                                      .to_h { |fid, id, name| [[fid, id.to_s], name] }
       @companies = Hash.new(0)
       @batches = Hash.new(0)
       company_t = st['dept_company_tracker'].to_i
@@ -126,9 +156,12 @@ module RedmineProjectOverview
       return nil if c[:total].zero?
       if key.is_a?(Array)
         _, g, s = key
-        name = "#{tr.name} ( #{g.empty? ? I18n.t(:po_undefined) : g} / #{s.empty? ? I18n.t(:po_undefined) : s} )"
-        Row.new(tracker: Ref.new(tr.id, name), counts: c, general: self.class.int_or_nil(g),
-                sub: self.class.int_or_nil(s), filters: { general: g, sub: s })
+        st = RedmineProjectOverview.settings
+        gl = @labels.fetch([st['dept_general_field'].to_i, g], g)
+        sl = @labels.fetch([st['dept_sub_field'].to_i, s], s)
+        name = "#{tr.name} ( #{gl.empty? ? I18n.t(:po_undefined) : gl} / #{sl.empty? ? I18n.t(:po_undefined) : sl} )"
+        Row.new(tracker: Ref.new(tr.id, name), counts: c, general: self.class.int_or_nil(gl),
+                sub: self.class.int_or_nil(sl), filters: { general: g, sub: s })
       else
         g, s = self.class.number_of(tr.name)
         Row.new(tracker: tr, counts: c, general: g, sub: s, filters: nil)

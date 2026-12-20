@@ -37,7 +37,7 @@
     else
       f << 'subproject_id'; op['subproject_id'] = '*'
     end
-    link_to text, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v)
+    link_to (text.is_a?(String) ? content_tag(:bdi, text) : text), project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v)
   end
   dept_cols = %i[total cancelled active in_progress partial full companies batches]
   dept_cells = lambda do |counts, ids, filters = nil, plain = false|
@@ -57,6 +57,7 @@
       </summary>
       <div class="po-scroll">
         <table class="list issue-report po-table po-matrix po-dept">
+          <colgroup><col class="po-dept-name-col"><col span="8" class="po-dept-num-col"><col class="po-dept-rate-col"></colgroup>
           <thead>
             <tr>
               <th class="po-name"><%= l(:po_item_head) %></th>

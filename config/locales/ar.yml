@@ -183,3 +183,5 @@ ar:
   po_pay_rate: "نسبة التسديد"
   poi_pending_dept: "دفعات قيد الإجراء لدى الإدارة"
   po_undefined: "غير محدد"
+  po_bars_by_class: "حسب تصنيف البند"
+  po_bars_by_item: "حسب نوع البند"
