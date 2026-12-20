@@ -346,3 +346,5 @@
 .po-wrap table.po-matrix.po-dept thead th, .po-wrap table.po-matrix.po-dept tbody td { padding: 5px 3px; font-size: 12.5px; }
 .po-wrap table.po-matrix.po-dept td.po-name { white-space: normal; line-height: 1.45; padding-inline: 10px; }
 .po-wrap table.po-matrix.po-dept td.po-name bdi { unicode-bidi: isolate; }
+
+.poi-finance.poi-dept th:first-child, .poi-finance.poi-dept td:first-child { min-width: 420px; width: 36%; white-space: normal; }

@@ -44,10 +44,10 @@
       <% [model::AMOUNTS + [461], request_sets].each_with_index do |columns, index| %>
         <% if index == 1 %><h4><%= l(:poi_finance_details) %></h4><% end %>
         <div class="po-scroll">
-          <table class="list poi-finance">
+          <table class="list poi-finance<%= ' poi-dept' if dept %>">
             <thead><tr>
               <th><%= l(dept ? :po_item_head : :poi_committee) %></th>
-              <th><%= l(dept ? :poi_dept_class : :poi_division) %></th>
+              <% unless dept %><th><%= l(:poi_division) %></th><% end %>
               <% columns.each do |id| %><th><%= titles[id] || "##{id}" %></th><% end %>
               <% if index.zero? %><th><%= l(:field_updated_on) %></th><% end %>
             </tr></thead>
@@ -56,7 +56,7 @@
                 <% division = fields.value(dept ? 539 : 12, item); committee = dept ? fields.dept_item_name(item) : fields.value(530, item) %>
                 <tr>
                   <td><%= link_to committee, issue_path(item), title: "##{item.id} #{item.subject}" %></td>
-                  <td><%= division == '—' ? item.project.name : division %></td>
+                  <% unless dept %><td><%= division == '—' ? item.project.name : division %></td><% end %>
                   <% metrics = model.request_metrics(model::SUPPORT.to_h { |id| [id, fields.amount(item, id)] }) if index == 1 %>
                   <% columns.each do |id| %>
                     <% amount = id.is_a?(Symbol) ? metrics[id] : fields.amount(item, id) %>
@@ -76,7 +76,7 @@
                 </tr>
               <% end %>
               <tr class="poi-sum">
-                <td><%= l(:poi_sum) %></td><td></td>
+                <td><%= l(:poi_sum) %></td><% unless dept %><td></td><% end %>
                 <% columns.each do |id| %><td dir="ltr"><%= display.call(totals[id], id) %></td><% end %>
                 <% if index.zero? %><td></td><% end %>
               </tr>
