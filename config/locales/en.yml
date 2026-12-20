@@ -185,3 +185,4 @@ en:
   po_undefined: "Not set"
   po_bars_by_class: "By item class"
   po_bars_by_item: "By item type"
+  poi_dept_class: "Item class"

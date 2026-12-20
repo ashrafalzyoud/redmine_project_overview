@@ -9,7 +9,16 @@ module RedmineProjectOverview
     REQUEST_COLUMNS = [466, 586, :active, 529, 588, :rate].freeze
     FINANCE = (AMOUNTS + SUPPORT + [530, 12, 461, 589]).freeze
 
+    # Department financial position (tracker 184): same money columns, item/class/year instead of committee/division.
+    DEPT_TRACKER = 184
+    DEPT_FINANCE = (AMOUNTS + [466, 586, 529, 461, 447, 539, 717]).freeze
+    DEPT_REQUEST_COLUMNS = [466, 586, :active, 529, :rate].freeze
+
     class NotEditable < StandardError; end
+
+    def self.dept_scope(project)
+      Issue.visible.where(tracker_id: DEPT_TRACKER, project_id: project.self_and_descendants.select(:id))
+    end
 
     def self.summary_label?(label)
       %w[المجموع الإجمالي الاجمالي total].include?(label.to_s.downcase.gsub(/[[:space:]ـ\u200e\u200f]/, ''))
