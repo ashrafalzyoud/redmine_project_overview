@@ -97,11 +97,13 @@
                 </tr>
               <% end %>
             <% end %>
-            <tr class="po-totals">
-              <td class="po-name"><%= l(:po_grand_total) %></td>
-              <%= dept_cells.call(sec.counts, sec.rows.map { |r| r.tracker.id }.uniq) %>
-              <%= render partial: 'project_overview/rate_cell', locals: { rate: RedmineProjectOverview.rate(sec.counts) } %>
-            </tr>
+            <% if sec.rows.size > 1 %>
+              <tr class="po-totals">
+                <td class="po-name"><%= l(:po_grand_total) %></td>
+                <%= dept_cells.call(sec.counts, sec.rows.map { |r| r.tracker.id }.uniq) %>
+                <%= render partial: 'project_overview/rate_cell', locals: { rate: RedmineProjectOverview.rate(sec.counts) } %>
+              </tr>
+            <% end %>
           </tbody>
         </table>
       </div>

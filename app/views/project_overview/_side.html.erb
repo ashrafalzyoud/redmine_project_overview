@@ -46,7 +46,7 @@
           <span><%= l(po_dept ? :poi_pending_dept : :poi_pending) %></span>
           <b><%= link_to(pending_count, detailed_overview_path(project, ovsub: po_sub&.id, ovtab: 'follow', anchor: 'poi-pending')) %></b>
         </li>
-        <% alerts.items.each do |it| %>
+        <% (po_dept ? [] : alerts.items).each do |it| %>
           <% label = l("po_alert_#{it.key}", days: (it.key == :decision_stale ? RedmineProjectOverview.settings['alert_decision_days'] : RedmineProjectOverview.settings['alert_stale_days'])) %>
           <li class="<%= it.count.zero? ? 'po-ok' : "po-warn po-warn-#{it.key}" %>">
             <span><%= label %></span>
