@@ -32,7 +32,7 @@
             <% s.rows.each do |r| %>
               <tr class="<%= cycle('odd', 'even') %>">
                 <td class="po-name"><%= link.call(r.status.name, tid, r.status.id) %></td>
-                <td class="po-num"><%= link.call(r.count, tid, r.status.id) %></td>
+                <td class="po-num <%= 'po-zero' if r.count.zero? %>"><%= r.count.zero? ? '–' : link.call(r.count, tid, r.status.id) %></td>
               </tr>
             <% end %>
             <tr class="po-totals">
