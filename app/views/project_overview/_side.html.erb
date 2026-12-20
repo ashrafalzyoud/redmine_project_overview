@@ -22,6 +22,8 @@
   <% pending_count = batches.count; batch_total = batches.total %>
   <% if active > 0 || batch_total.positive? %>
     <div class="box po-side">
+      <% po_dept = RedmineProjectOverview.layout_for(project) == :departments %>
+      <% unless po_dept %>
       <% alerts = RedmineProjectOverview::AlertStats.new(project, po_sub) %>
       <h3 class="po-alerts-title"><%= l(:po_alerts_title) %></h3>
       <ul class="po-alerts">
@@ -45,6 +47,7 @@
           </li>
         <% end %>
       </ul>
+      <% end %>
 
       <%= render partial: 'project_overview/bars', locals: {title: l(:po_bars_by_type), limit: 8,
             rows: stats.rows.map { |r| [r.tracker.name, r.counts] }} %>
@@ -52,6 +55,7 @@
       <%= render partial: 'project_overview/bars', locals: {title: l(:po_bars_by_unit), limit: 8,
             rows: unit_stats.rows.map { |r| [r.tracker.name, r.counts] }} %>
 
+      <% if total.positive? %>
       <div class="po-chart">
       <h3 class="po-side-sub"><%= l(:po_side_title) %></h3>
       <div class="po-donut-row">
@@ -76,6 +80,7 @@
         </ul>
       </div>
       </div>
+      <% end %>
 
     </div>
   <% end %>

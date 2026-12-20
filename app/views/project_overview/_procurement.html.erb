@@ -81,7 +81,9 @@
     <%= render partial: 'project_overview/insights', locals: {tab: tab, scope: po_sub || project} %>
   <% else %>
     <%= render partial: 'project_overview/kpis', locals: {stats: stats, po_link: po_link, po_total_rate: po_total_rate} %>
-    <%= render partial: 'project_overview/matrix', locals: {stats: stats, po_link: po_link, head: l(:po_tender_type), unit: false} %>
+    <% unless stats.rows.empty? && RedmineProjectOverview.layout_for(project) == :departments %>
+      <%= render partial: 'project_overview/matrix', locals: {stats: stats, po_link: po_link, head: l(:po_tender_type), unit: false} %>
+    <% end %>
     <% if stats.unclassified > 0 %>
       <p class="po-note"><%= l(:po_unclassified_note, count: stats.unclassified) %></p>
     <% end %>
