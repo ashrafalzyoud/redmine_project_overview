@@ -366,3 +366,9 @@
 .po-status-box { flex:1 1 320px; max-width:520px; }
 .po-wrap table.po-status { min-width:0; width:100%; }
 @media print { .po-status-tables { display:none; } }
+
+.po-wrap table.po-status tr.po-sg td { background:#eef3fa; border-top:1px solid #d5dde8; }
+.po-wrap table.po-status tr.po-sg-cancelled td { background:#fdecec; color:#a12118; }
+.po-wrap table.po-status tr.po-sg-paid td { background:#e8f6ee; color:#1c6b3c; }
+.po-wrap table.po-status tr.po-sg-row td { font-size:12px; color:#4b5866; background:#fff; }
+.po-wrap table.po-status tr.po-sg-row td.po-name { padding-inline-start:26px; }

@@ -93,3 +93,14 @@
     </p>
   <% end %>
 </fieldset>
+<fieldset class="box tabular">
+  <legend><%= l(:po_sg_title) %></legend>
+  <% [['batch', l(:po_batches)], ['company', l(:po_companies)]].each do |kind, kind_label| %>
+    <% %w[cancelled admin procurement finance paid].each do |g| %>
+      <p>
+        <label><%= kind_label %> · <%= l("po_sg_#{g}") %></label>
+        <%= text_field_tag "settings[sg_#{kind}_#{g}]", s["sg_#{kind}_#{g}"], size: 30 %>
+      </p>
+    <% end %>
+  <% end %>
+</fieldset>
