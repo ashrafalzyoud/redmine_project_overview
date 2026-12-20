@@ -39,7 +39,7 @@
       </div>
     <% end %>
     <% groups.sort_by(&:first).reverse_each do |year, items| %>
-      <% totals = fields.totals(items); items = items.sort_by { |item| dept ? [fields.value(447, item), item.id] : [fields.value(530, item), fields.value(12, item), item.id] } %>
+      <% totals = fields.totals(items); items = items.sort_by { |item| dept ? [fields.dept_item_name(item), item.id] : [fields.value(530, item), fields.value(12, item), item.id] } %>
       <h3><%= l(:poi_finance_year) %> · <%= year %></h3>
       <% [model::AMOUNTS + [461], request_sets].each_with_index do |columns, index| %>
         <% if index == 1 %><h4><%= l(:poi_finance_details) %></h4><% end %>
@@ -53,7 +53,7 @@
             </tr></thead>
             <tbody>
               <% items.each do |item| %>
-                <% division = fields.value(dept ? 539 : 12, item); committee = fields.value(dept ? 447 : 530, item) %>
+                <% division = fields.value(dept ? 539 : 12, item); committee = dept ? fields.dept_item_name(item) : fields.value(530, item) %>
                 <tr>
                   <td><%= link_to committee, issue_path(item), title: "##{item.id} #{item.subject}" %></td>
                   <td><%= division == '—' ? item.project.name : division %></td>

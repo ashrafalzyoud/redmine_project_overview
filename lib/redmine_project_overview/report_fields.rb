@@ -11,7 +11,7 @@ module RedmineProjectOverview
 
     # Department financial position (tracker 184): same money columns, item/class/year instead of committee/division.
     DEPT_TRACKER = 184
-    DEPT_FINANCE = (AMOUNTS + [466, 586, 529, 461, 447, 539, 717]).freeze
+    DEPT_FINANCE = (AMOUNTS + [466, 586, 529, 461, 447, 539, 717, 536, 537]).freeze
     DEPT_REQUEST_COLUMNS = [466, 586, :active, 529, :rate].freeze
 
     class NotEditable < StandardError; end
@@ -95,6 +95,16 @@ module RedmineProjectOverview
       return unless raw.size == 1
       number = BigDecimal(raw.first.to_s, exception: false)
       number if number&.finite?
+    end
+
+    # Department position item name; amanat items without a number in their name get ( general / sub ).
+    def dept_item_name(item)
+      name = value(447, item)
+      return name if name.to_s =~ /\d+\s*[-\/]\s*\d+/
+      general = value(536, item)
+      sub = value(537, item)
+      return name if general == '—' && sub == '—'
+      "#{name} ( #{general} / #{sub} )"
     end
 
     def totals(items)

@@ -32,6 +32,7 @@ class FollowupViewTest < Minitest::Test
     def fields.amount(batch, id) = (0 if batch.id == 10 && id == 239)
     report = Object.new
     def report.delivery_enabled? = true
+    def report.dept? = false
     def report.windows = {delivery: 15}
     def report.rows
       [{issue: Item.new(8,'Tender'), data: {}, stage: 'supply', late: [:delivery], soon: [], quality: [],

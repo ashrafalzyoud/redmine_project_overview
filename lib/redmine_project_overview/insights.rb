@@ -8,6 +8,8 @@ module RedmineProjectOverview
 
     def initialize(project, tab)
       @today = Date.current
+      # Department projects follow payment items (with their companies) instead of tenders.
+      @dept = Thread.current[:po_layout] == :departments
       @settings = RedmineProjectOverview.settings
       @groups = RedmineProjectOverview::STATUS_GROUP_KEYS.to_h { |k| [k, RedmineProjectOverview.ids(k)] }
       @fields = FIELDS.dup
@@ -21,7 +23,8 @@ module RedmineProjectOverview
                  sale: RedmineProjectOverview.ids('alert_sale_status')}
       projects = project.self_and_descendants.visible.to_a
       @rows = []
-      scope = Issue.visible.where(project_id: projects.map(&:id), tracker_id: RedmineProjectOverview.ids('tracker_ids'))
+      scope = Issue.visible.where(project_id: projects.map(&:id),
+                                  tracker_id: @dept ? RedmineProjectOverview::DeptStats.item_tracker_ids : RedmineProjectOverview.ids('tracker_ids'))
       keys = %i[start finish opening sale owner]
       ids = @fields.values_at(*keys).select(&:positive?).uniq
       custom = IssueCustomField.where(id: ids).includes(:roles, :trackers, :projects).to_a
@@ -51,11 +54,16 @@ module RedmineProjectOverview
           row = {issue: issue, stage: stage(issue.status_id), data: data}
           apply_history(row, history.fetch(issue.id, []))
           check_dates(row)
+          row[:late], row[:soon], row[:quality] = [], [], [] if @dept
           @rows << row
         end
       end
       resolve_contacts if keys.include?(:owner) && custom.any? { |f| f.id == @fields[:owner] && f.field_format == 'contact' }
       load_companies if tab == 'follow' && @fields[:delivery].positive? && @settings.fetch('company_tracker', '126').to_i.positive?
+    end
+
+    def dept?
+      !!@dept
     end
 
     def delivery_enabled?
@@ -159,6 +167,13 @@ module RedmineProjectOverview
     end
 
     def stage(id)
+      if @dept
+        id = id.to_i
+        return 'cancelled' if RedmineProjectOverview.ids('dept_item_cancelled').include?(id)
+        return 'full' if RedmineProjectOverview.ids('dept_item_full').include?(id)
+        return 'partial' if RedmineProjectOverview.ids('dept_item_partial').include?(id)
+        return 'stage_decision'
+      end
       @groups.find { |_, ids| ids.include?(id.to_i) }&.first || 'unknown'
     end
 
