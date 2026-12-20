@@ -99,6 +99,7 @@
   <% end %>
 
   <% if tab == 'overview' %>
+  <%= render partial: 'project_overview/status_tables', locals: {project: project, po_sub: po_sub} %>
   <%
     other = RedmineProjectOverview::OtherStats.new(project, po_sub)
     po_link2 = lambda do |text, tracker_id, kind|

@@ -164,6 +164,7 @@ end
 require_relative 'redmine_project_overview/procurement_stats'
 require_relative 'redmine_project_overview/other_stats'
 require_relative 'redmine_project_overview/dept_stats'
+require_relative 'redmine_project_overview/status_stats'
 require_relative 'redmine_project_overview/alert_stats'
 require_relative 'redmine_project_overview/insights'
 require_relative 'redmine_project_overview/pending_batches'

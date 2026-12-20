@@ -186,3 +186,5 @@ ar:
   po_bars_by_class: "حسب تصنيف البند"
   po_bars_by_item: "حسب نوع البند"
   poi_dept_class: "تصنيف البند"
+  po_status_head: "الحالة"
+  po_count_head: "العدد"

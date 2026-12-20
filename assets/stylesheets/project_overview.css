@@ -361,3 +361,8 @@
 .poi table.poi-finance.poi-dept td:first-child a { color:#1b2733; text-decoration:none; }
 .poi table.poi-finance.poi-dept td:first-child a:hover { color:#1f6feb; text-decoration:underline; }
 .poi table.poi-finance.poi-dept tr.poi-sum td { background:#e9f1fc!important; color:#12365f; border-top:2px solid #9cb6d5; }
+
+.po-status-tables { display:flex; flex-wrap:wrap; gap:16px; margin:22px 0 8px; align-items:flex-start; }
+.po-status-box { flex:1 1 320px; max-width:520px; }
+.po-wrap table.po-status { min-width:0; width:100%; }
+@media print { .po-status-tables { display:none; } }

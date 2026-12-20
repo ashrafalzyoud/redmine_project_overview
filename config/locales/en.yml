@@ -186,3 +186,5 @@ en:
   po_bars_by_class: "By item class"
   po_bars_by_item: "By item type"
   poi_dept_class: "Item class"
+  po_status_head: "Status"
+  po_count_head: "Count"

@@ -1,0 +1,47 @@
+<%# locals: project, po_sub %>
+<%
+  st = RedmineProjectOverview.settings
+  groups = [[l(:po_companies), st['dept_company_tracker'].to_i], [l(:po_batches), st['dept_batch_tracker'].to_i]].map do |title, tid|
+    [title, tid, RedmineProjectOverview::StatusStats.new(project, po_sub, tid)]
+  end.reject { |_, _, s| s.empty? }
+  link = lambda do |text, tid, status_id|
+    f = ['tracker_id', 'status_id']
+    op = { 'tracker_id' => '=', 'status_id' => status_id ? '=' : '*' }
+    v = { 'tracker_id' => [tid.to_s] }
+    v['status_id'] = [status_id.to_s] if status_id
+    if po_sub
+      f << 'subproject_id'; op['subproject_id'] = '='; v['subproject_id'] = [po_sub.id.to_s]
+    else
+      f << 'subproject_id'; op['subproject_id'] = '*'
+    end
+    link_to text, project_issues_path(project, set_filter: 1, c: RedmineProjectOverview.issue_columns, f: f, op: op, v: v), target: '_blank', rel: 'noopener'
+  end
+%>
+<% if groups.any? %>
+  <div class="po-status-tables">
+    <% groups.each do |title, tid, s| %>
+      <div class="po-scroll po-status-box">
+        <table class="list issue-report po-table po-status">
+          <thead>
+            <tr>
+              <th class="po-name"><%= title %> · <%= l(:po_status_head) %></th>
+              <th><%= l(:po_count_head) %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% s.rows.each do |r| %>
+              <tr class="<%= cycle('odd', 'even') %>">
+                <td class="po-name"><%= link.call(r.status.name, tid, r.status.id) %></td>
+                <td class="po-num"><%= link.call(r.count, tid, r.status.id) %></td>
+              </tr>
+            <% end %>
+            <tr class="po-totals">
+              <td class="po-name"><%= l(:po_sum) %></td>
+              <td class="po-num po-strong"><%= link.call(s.total, tid, nil) %></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </div>
+<% end %>
