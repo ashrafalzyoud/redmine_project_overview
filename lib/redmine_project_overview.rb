@@ -32,14 +32,22 @@ module RedmineProjectOverview
     'alert_decision_days'  => '90',
     'alert_stale_days'     => '30',
     'pending_batch_statuses' => '43,31',
-    'unit_field'           => '733'
+    'unit_field'           => '733',
+    # Department projects: owner field (الإدارة المختصة), the value that means "procurement
+    # department" (ادارة المشتريات) and the tender trackers used by the other departments.
+    'dept_field_id'        => '542',
+    'procurement_dept_value' => '812',
+    'dept_tracker_ids'     => '121,122,123,124'
   }.freeze
 
   def self.settings
     DEFAULT_SETTINGS.merge((Setting.plugin_redmine_project_overview || {}).to_h.reject { |_, v| v.to_s.strip.empty? })
   end
 
+  # Department projects (layout :departments) use their own tender trackers, so every
+  # lookup of 'tracker_ids' made while rendering such a project is redirected here.
   def self.ids(key)
+    key = 'dept_tracker_ids' if key == 'tracker_ids' && Thread.current[:po_layout] == :departments
     settings[key].to_s.split(/[,\s]+/).map(&:to_i).reject(&:zero?)
   end
 
@@ -58,7 +66,7 @@ module RedmineProjectOverview
   def self.dashboard?(project, user = User.current)
     project && project.module_enabled?('procurement_dashboard') &&
       user.allowed_to?(:view_procurement_dashboard, project) &&
-      user.allowed_to?(:view_issues, project) && layout_for(project) == :procurement
+      user.allowed_to?(:view_issues, project) && !layout_for(project).nil?
   end
 
   def self.finance_access?(project, user = User.current)
@@ -68,9 +76,13 @@ module RedmineProjectOverview
   def self.layout_for(project)
     return nil unless project
     # Computed once per project object (one request) to avoid repeated queries.
-    return project.instance_variable_get(:@po_layout)[0] if project.instance_variable_defined?(:@po_layout)
-    result = compute_layout(project)
-    project.instance_variable_set(:@po_layout, [result])
+    if project.instance_variable_defined?(:@po_layout)
+      result = project.instance_variable_get(:@po_layout)[0]
+    else
+      result = compute_layout(project)
+      project.instance_variable_set(:@po_layout, [result])
+    end
+    Thread.current[:po_layout] = result
     result
   end
 
@@ -96,16 +108,34 @@ module RedmineProjectOverview
       break if value.present?
       node = node.parent
     end
-    return :procurement if value.present? && values.include?(value.to_s.strip)
+    return department_layout(project, field_id) if value.present? && values.include?(value.to_s.strip)
 
     # A main project whose sub-projects are procurement projects uses the same layout.
     child_ids = project.descendants.pluck(:id)
     if child_ids.any? &&
        CustomValue.where(customized_type: 'Project', customized_id: child_ids,
                          custom_field_id: field_id, value: values).exists?
-      return :procurement
+      return department_layout(project, field_id)
     end
     nil
+  end
+
+  # :procurement when the owning department is Procurement (or unknown), :departments otherwise.
+  def self.department_layout(project, type_field)
+    dept_field = settings['dept_field_id'].to_i
+    procurement = settings['procurement_dept_value'].to_s.strip
+    return :procurement if dept_field.zero? || procurement.empty?
+    value = nil
+    node = project
+    while node && value.blank?
+      value = node.custom_value_for(dept_field)&.value
+      node = node.parent
+    end
+    if value.blank? # a main project without an owner: take it from its sub-projects
+      value = CustomValue.where(customized_type: 'Project', customized_id: project.descendants.pluck(:id),
+                                custom_field_id: dept_field).where.not(value: [nil, '']).pluck(:value).first
+    end
+    value.present? && value.to_s.strip != procurement ? :departments : :procurement
   end
 end
 

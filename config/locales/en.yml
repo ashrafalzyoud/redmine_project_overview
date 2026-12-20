@@ -161,3 +161,7 @@ en:
   po_bars_by_type: "By tender type"
   po_bars_by_unit: "By requesting unit"
   po_bars_other: "Other (%{count})"
+  po_dept_title: "Department tenders"
+  po_set_dept_field: "Responsible department field id"
+  po_set_dept_procurement: "Value meaning the Procurement department"
+  po_set_dept_trackers: "Tender trackers for department projects"

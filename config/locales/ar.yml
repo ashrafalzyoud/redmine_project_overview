@@ -161,3 +161,7 @@ ar:
   po_bars_by_type: "حسب نوع العطاء"
   po_bars_by_unit: "حسب الوحدة الطالبة"
   po_bars_other: "أخرى (%{count})"
+  po_dept_title: "عطاءات الإدارات"
+  po_set_dept_field: "رقم حقل الإدارة المختصة"
+  po_set_dept_procurement: "قيمة «ادارة المشتريات» في ذلك الحقل"
+  po_set_dept_trackers: "تراكرات العطاءات لمشاريع الإدارات"

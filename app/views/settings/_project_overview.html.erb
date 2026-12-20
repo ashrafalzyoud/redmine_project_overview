@@ -63,3 +63,12 @@
     </p>
   <% end %>
 </fieldset>
+<fieldset class="box tabular">
+  <legend><%= l(:po_dept_title) %></legend>
+  <% [['dept_field_id', :po_set_dept_field], ['procurement_dept_value', :po_set_dept_procurement], ['dept_tracker_ids', :po_set_dept_trackers]].each do |key, label| %>
+    <p>
+      <label><%= l(label) %></label>
+      <%= text_field_tag "settings[#{key}]", s[key], size: 30 %>
+    </p>
+  <% end %>
+</fieldset>
